@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from emo_agent.heat_increment import matched_diagnostic, relative_return, volume_surprise
+from emo_agent.heat_increment import fit_walk_forward, matched_diagnostic, relative_return, volume_surprise
 
 
 def test_segment_excludes_event_day_and_compounds_separate_benchmark():
@@ -31,3 +31,23 @@ def test_common_support_keeps_rows_fixed_but_changes_matched_weights():
     rows,counts,_ = matched_diagnostic(frame,frame,{},resample=False)
     assert counts.set_index("model").rows.to_dict()=={"strict":5,"strict_common":4,"timing_common":4,"volume_common":4}
     assert rows.query("model=='volume_common' and sector=='total'").iloc[0].difference==pytest.approx(.005)
+
+
+def test_walk_forward_ignores_future_path_columns_and_unmatured_labels():
+    dates = pd.bdate_range("2025-01-02",periods=18)
+    rows = pd.DataFrame({
+        "date":dates[[0,1,2,7,10,11]],"code":"000001","sector":"x",
+        "fold":["Q1"]*4+["Q2"]*2,"arm":["rise","ordinary"]*3,
+        "past_relative_20":[0,.01,.02,.03,.02,.01],
+        "volatility_20":.01,"past5":.01,"past4":.02,"event_return":-.01,
+        "volume_shock":.1,"relative_20":0.,"early":[.02,.01,0,.04,.02,.03],
+    })
+    cutoff = dates[8].strftime("%Y-%m-%d")
+    folds = [{"name":"Q1"},{"name":"Q2","train_end":cutoff}]
+    config = {"horizon":5,"ridge_alpha":1}
+    baseline,audit = fit_walk_forward(rows,folds,dates,config)
+    rows["relative_20"] = 999.
+    rows.loc[rows.date==dates[7],"early"] = 999.
+    alternate,_ = fit_walk_forward(rows,folds,dates,config)
+    pd.testing.assert_frame_equal(baseline,alternate)
+    assert audit.iloc[0].training_rows==3

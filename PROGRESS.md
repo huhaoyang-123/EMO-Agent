@@ -4,6 +4,8 @@
 
 ## 当前阶段
 
+股吧升温五日增量诊断已完成。旧差 −0.321 个百分点复现，严格可配对样本在加控制前已为 +0.145，加完为 +0.188，区间跨零。加入升温未改善预测误差。短窗方向相近，但与旧 5 日实验部分重叠，独立时期仍待取得。保留历史线索，暂缓隔夜分解。[结果与复跑](docs/records/2026-11-29-heat-increment-results.md) · [任务 #34](https://github.com/huhaoyang-123/EMO-Agent/issues/34)
+
 股吧状态路径检验已完成。个股升温后前五日相对收益低约 0.32 个百分点，前期走势匹配加严后点估计接近、调整区间跨零。偏多偏空及行业层面未出现稳定路径规律。已生成原始、相对和 K-means 路径图。[结果与复跑](docs/records/2026-11-29-sentiment-path-results.md) · [任务 #32](https://github.com/huhaoyang-123/EMO-Agent/issues/32)
 
 20 日股吧状态实验已完成。覆盖 130,901 个个股评价行和 1,376 个行业评价行。升温条件下偏多与偏空的收益差在两层面均未通过检验，固定六格和 K-means 均未达到预测门槛。保留历史状态画像。[实验记录及复跑](docs/records/2026-11-29-sentiment-state-20d.md) · [任务 #30](https://github.com/huhaoyang-123/EMO-Agent/issues/30)
