@@ -65,7 +65,7 @@ def active_grid(intervals, calendar):
 
 
 def build_panel(calendar, members, sentiment, prices, optical_members, optical_sentiment,
-                optical_close, market_close, config):
+                optical_close, market_close, config, collect_paths=None):
     horizon = config["horizon"]
     member_min = config["minimum_member_coverage"]
     stock = prices.copy()
@@ -101,6 +101,8 @@ def build_panel(calendar, members, sentiment, prices, optical_members, optical_s
             fields[f"relative_{days}"] = compound(sector_return, days) - compound(market_return, days)
         fields["asset_forward"] = compound(sector_return, horizon).shift(-horizon)
         fields["target"] = fields.asset_forward - fields.benchmark_forward
+        if collect_paths is not None:
+            collect_paths("industry", sector, sector, sector_price, market_return, sector_return)
         industry_parts.append(fields.assign(sector=sector).reset_index())
         for code, dates in observed.loc[observed.sector.eq(sector)].groupby("code"):
             if code not in stock_by_code:
@@ -111,10 +113,14 @@ def build_panel(calendar, members, sentiment, prices, optical_members, optical_s
             count = stats["count"] - member_daily.notna().astype(int)
             expected = stats["size"] - present.astype(int)
             peers = ((stats["sum"]-member_daily.fillna(0))/count).where(count.gt(0) & count.ge(member_min*expected))
+            if collect_paths is not None:
+                collect_paths("company", sector, code, series.price, peers)
             company_parts.append(outcome_fields(series.price, series.daily, peers, horizon)
                                  .loc[dates.date].assign(code=code, sector=sector).reset_index())
     optical_price = optical_close.reindex(calendar)
     optical_daily = optical_price.pct_change(fill_method=None)
+    if collect_paths is not None:
+        collect_paths("industry", "931723", "931723", optical_price, market_return)
     industry_parts.append(outcome_fields(optical_price, optical_daily, market_return, horizon)
                           .assign(sector="931723").reset_index())
     company = pd.concat(company_parts, ignore_index=True).merge(
