@@ -1,12 +1,14 @@
 # 项目进度
 
-更新日期：2026-11-26（Asia/Shanghai）
+更新日期：2026-11-29（Asia/Shanghai）
 
 ## 当前阶段
 
+Windows 双击入口和本机 `.env` 已实现。下一阶段优先建立跨工具任务基准，并比较任务编排与证据摘要的改进。外部来源与多 Agent 留作独立候选。[评估与优化方案](docs/agent_evaluation_plan.md) · [实施记录](docs/records/2026-11-29-agent-launch-and-evaluation.md)
+
 历史市场与情绪分析 Agent 的 MVP 已实现五项只读工具、DeepSeek 原生 Tool Calls、Streamlit 对话及离线工具直查。[开发规范 v1.0](docs/agent_development.md) · [MVP Issue #20](https://github.com/huhaoyang-123/EMO-Agent/issues/20) · [开发及验收记录](docs/records/2026-11-26-analysis-agent-mvp.md)
 
-task3/task6 交接数据已迁入本地。开发规范由 [PR #19](https://github.com/huhaoyang-123/EMO-Agent/pull/19) 提交，MVP 以该规范分支为基线。[迁入与校验记录](docs/records/2026-11-26-agent-spec-handoff.md)
+task3/task6 交接数据已迁入本地。开发规范 [PR #19](https://github.com/huhaoyang-123/EMO-Agent/pull/19) 和 MVP [PR #21](https://github.com/huhaoyang-123/EMO-Agent/pull/21) 均已进入主线。[迁入与校验记录](docs/records/2026-11-26-agent-spec-handoff.md)
 
 主线代码已包含个股试点（PR #12）、交接复现（PR #13）、大盘背景与广度（PR #15）及影子预测（PR #17）。历史研究经过复现和评估，作为产品的研究证据保留。以下历史条目中的发布状态对应各阶段记录当时。
 
@@ -34,7 +36,7 @@ task3/task6 交接数据已迁入本地。开发规范由 [PR #19](https://githu
 
 ## 下一步
 
-审阅 MVP 后，用本机配置的 DeepSeek 密钥完成服务端实连验收并复核演示问答。现有的本地分析、合成测试和协议联调可重复运行。
+用本机配置的 DeepSeek 密钥完成服务端实连验收，并按评估方案冻结问题集、参考答案及现有 MVP 基线。先从组合分析与覆盖边界场景入手。现有的本地分析、合成测试和协议联调可重复运行。
 
 ## 已知限制
 

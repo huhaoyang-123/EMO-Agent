@@ -68,12 +68,13 @@ def main() -> int:
             if args.command == "agent-tool":
                 result = registry.execute(args.tool, args.arguments)
             else:
-                from emo_agent.agent.client import create_client
+                from emo_agent.agent.client import create_client, deepseek_settings
                 from emo_agent.agent.orchestrator import ask
 
                 config = config_at(root)
-                with create_client(config) as client:
-                    answer = ask(args.question, registry, client, config, model=os.getenv("DEEPSEEK_MODEL"))
+                api_key, model = deepseek_settings(root)
+                with create_client(config, api_key=api_key) as client:
+                    answer = ask(args.question, registry, client, config, model=model)
                 result = {"answer": answer.text, "results": answer.results}
             print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
             return 0

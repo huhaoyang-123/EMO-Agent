@@ -10,19 +10,31 @@ EMO-Agent 是面向**中证光通信主题指数（931723）及其历史成分�
 
 ## 启动 MVP
 
-在仓库根目录安装锁定依赖、校验数据并启动界面：
+**Windows 日常使用：双击仓库根目录的 `Start EMO-Agent.cmd`。** 它用 Python 3.13 和 uv 按锁文件准备依赖，然后启动本机页面。若缺少 uv，入口会先安装固定版本。使用期间保留启动窗口；若浏览器没有自动打开，可打开 [本机界面](http://127.0.0.1:8501)，或使用窗口显示的网址。
+
+使用 DeepSeek 对话时，在仓库根目录的 `.env` 中填入 `DEEPSEEK_API_KEY=` 后面的值，保存并刷新页面。首次启动会为缺少 `.env` 的新克隆创建空模板，保留已存在的配置。`.env` 由 Git 忽略，`.env.example` 是可提交的空模板。请在本机编辑密钥。
+
+默认模型为 `deepseek-flash`，可在 `.env` 中设置 `DEEPSEEK_MODEL`。已有进程环境变量优先于 `.env`，界面的密码框可在当前会话临时覆盖密钥。「工具直查」可离线使用全部五项工具。
+
+原来的命令保留给手工安装、排查和其他平台使用。日常双击启动时无需分别执行：
+
+| 命令 | 用途 |
+|---|---|
+| `python -m uv sync --locked` | 安装或同步锁定依赖。依赖齐备时，`uv run --locked` 可直接使用现有环境。 |
+| `python -m uv run --locked emo-agent agent-check` | 在终端单独核对数据哈希、字段与覆盖日期。页面启动时也会核对数据。 |
+| `python -m uv run --locked streamlit run src/emo_agent/app.py` | 在终端手动启动本地界面。 |
+
+变更数据根目录时设置 `EMO_AGENT_DATA_ROOT`，指向包含 `configs/`、`docs/` 和 `data/` 的项目根。终端也可直接提问：
 
 ```sh
-python -m uv sync --locked
-python -m uv run --locked emo-agent agent-check
-python -m uv run --locked streamlit run src/emo_agent/app.py
+python -m uv run --locked emo-agent agent "分析 2025 年一季度光通信板块的行情与股吧情绪"
 ```
-
-打开 [本机界面](http://127.0.0.1:8501)。“工具直查”可以离线使用全部五项工具。“DeepSeek 对话”可在左侧本地密码框输入密钥，或由启动进程读取 `DEEPSEEK_API_KEY`。默认模型为 `deepseek-flash`，可在界面或通过 `DEEPSEEK_MODEL` 设置。终端也可运行 `emo-agent agent "分析 2025 年一季度光通信板块的行情与股吧情绪"`。变更数据根目录时设置 `EMO_AGENT_DATA_ROOT`，指向包含 `configs/`、`docs/` 和 `data/` 的项目根。
 
 对话使用 [DeepSeek 原生 Tool Calls](https://api-docs.deepseek.com/guides/tool_calls/) 和官方 API 地址。问题、最近会话和精简后的工具结果会发给 DeepSeek。原始文件、完整时序和详细结果表保存在本地。界面直接从 Python 输出渲染数值、图表、实际样本范围和来源。MVP 中的密钥和对话只用于当前本地会话，请避免把密钥放进问题文本。
 
 示例问题包括“分析 2025 年第一季度光通信板块的行情、市场广度和股吧情绪”“2025 年上半年有哪些日期情绪偏正面但指数下跌”“历史研究是否支持用股吧情绪预测涨跌”。情绪统计截至 2026-06-30，各行情与广度数据源的实际范围显示在侧边栏。
+
+下一轮改进按 [Agent 评估与优化方案](docs/agent_evaluation_plan.md) 建立外部验收基准，再比较不同工作流和数据增量。
 
 ## 安装与验证
 
