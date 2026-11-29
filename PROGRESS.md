@@ -4,7 +4,9 @@
 
 ## 当前阶段
 
-跨行业个股试点的数据准备、对齐及光通信复现已验收。家用电器、汽车、银行共 428 个代码，254,269 个预期公司日。评价期最低联合覆盖率 98.34%，最低可比较公司数 42。两个期限标签均逐行复核。光通信 31,001 个合格公司日及 83 份模型和评分产物已复现。跨行业模型待评分。[验收记录](docs/records/2026-11-29-cross-industry-alignment.md) · [数据任务 #25](https://github.com/huhaoyang-123/EMO-Agent/issues/25)
+跨行业个股评分完成。5 日三行业加入净情绪后的 Brier 改善约 0.00000712，95% 区间跨零。按原门槛暂缓整体扩样，保留低、中关注度线索待独立时期复验。[评分报告](docs/results/cross_industry_score_v1.md) · [运行记录](docs/records/2026-11-29-cross-industry-score.md) · [评分任务 #28](https://github.com/huhaoyang-123/EMO-Agent/issues/28)
+
+家用电器、汽车、银行数据准备、对齐和光通信原实验复现已验收。428 个代码、254,269 个预期公司日，最低联合覆盖率 98.34%。[数据验收](docs/records/2026-11-29-cross-industry-alignment.md) · [数据任务 #25](https://github.com/huhaoyang-123/EMO-Agent/issues/25)
 
 现有 Windows 双击入口和本机 `.env` 已实现。Agent 工具质量评估方案留作产品后续工作。[评估与优化方案](docs/agent_evaluation_plan.md) · [实施记录](docs/records/2026-11-29-agent-launch-and-evaluation.md)
 
@@ -38,7 +40,7 @@ task3/task6 交接数据已迁入本地。开发规范 [PR #19](https://github.c
 
 ## 下一步
 
-以已验收的公司日面板与逐折归属启动独立评分任务，按既定 A/B/C 和 5 日主检验计算跨行业情绪增益。并列报告光通信时注明两次 CSMAR 导出在流通市值和成交金额上的实测差异。
+如果取得同口径的独立时间样本，只复验事前界定的低、中关注度组的 5 日增益。当前暂停整体扩样和同一历史上的模型搜索，保留论文与 Agent 的历史证据入口。
 
 ## 已知限制
 
