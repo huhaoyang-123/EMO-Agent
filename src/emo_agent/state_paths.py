@@ -103,10 +103,10 @@ def collect_windows(assignments, clock, config):
     return record, pieces
 
 
-def matching_table(paths, comparison, company, columns):
+def matching_table(paths, comparison, company, columns, extra_strata=()):
     choice, first, second = (("heat_case","rise","ordinary") if comparison=="heat" else
                               ("tone_case","bullish","bearish"))
-    strata = ["fold","sector","trend","volatility"]
+    strata = ["fold","sector","trend","volatility",*extra_strata]
     if comparison=="tone":
         strata.append("heat_bin")
     if company:
