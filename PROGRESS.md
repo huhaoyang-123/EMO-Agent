@@ -4,7 +4,9 @@
 
 ## 当前阶段
 
-Windows 双击入口和本机 `.env` 已实现。下一阶段优先建立跨工具任务基准，并比较任务编排与证据摘要的改进。外部来源与多 Agent 留作独立候选。[评估与优化方案](docs/agent_evaluation_plan.md) · [实施记录](docs/records/2026-11-29-agent-launch-and-evaluation.md)
+研究优先级已转向跨行业个股试点。已核对本地输入、制定[研究计划与验收标准](docs/cross_industry_pilot.md)，并建立[数据任务 #25](https://github.com/huhaoyang-123/EMO-Agent/issues/25)。当前缺跨行业历史归属与同口径个股行情。模型尚未评分。[本阶段记录](docs/records/2026-11-29-cross-industry-plan.md)
+
+现有 Windows 双击入口和本机 `.env` 已实现。Agent 工具质量评估方案留作产品后续工作。[评估与优化方案](docs/agent_evaluation_plan.md) · [实施记录](docs/records/2026-11-29-agent-launch-and-evaluation.md)
 
 历史市场与情绪分析 Agent 的 MVP 已实现五项只读工具、DeepSeek 原生 Tool Calls、Streamlit 对话及离线工具直查。[开发规范 v1.0](docs/agent_development.md) · [MVP Issue #20](https://github.com/huhaoyang-123/EMO-Agent/issues/20) · [开发及验收记录](docs/records/2026-11-26-analysis-agent-mvp.md)
 
@@ -36,7 +38,7 @@ task3/task6 交接数据已迁入本地。开发规范 [PR #19](https://github.c
 
 ## 下一步
 
-用本机配置的 DeepSeek 密钥完成服务端实连验收，并按评估方案冻结问题集、参考答案及现有 MVP 基线。先从组合分析与覆盖边界场景入手。现有的本地分析、合成测试和协议联调可重复运行。
+先按 #25 获取历史行业区间与证券名录，用训练期股吧热度冻结对照行业，再补入选公司日行情。两个样例月与全窗口覆盖均经验收后再生成标签并复现原光通信对照。
 
 ## 已知限制
 

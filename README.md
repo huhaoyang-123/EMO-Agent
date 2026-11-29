@@ -4,7 +4,9 @@ EMO-Agent 是面向**中证光通信主题指数（931723）及其历史成分�
 
 ## 当前阶段
 
-后续开发统一以 [金融市场分析智能体开发文档 v1.0](docs/agent_development.md) 为规范。MVP 已实现市场概览、成分股比较、情绪与行情关系、异常候选和研究证据查询。确定性 Python 工具计算数值，DeepSeek 负责调用和解释。进度见 [PROGRESS.md](PROGRESS.md)。
+当前研究优先检验股吧情绪对个股涨跌的增量能否跨行业重现。光通信保留为主题对照。先补历史行业归属和个股行情，通过数据验收后再按季度评分。[跨行业试点计划与验收标准](docs/cross_industry_pilot.md) · [数据准备任务](https://github.com/huhaoyang-123/EMO-Agent/issues/25)
+
+现有历史分析 Agent 的产品开发以 [金融市场分析智能体开发文档 v1.0](docs/agent_development.md) 为规范。MVP 已实现市场概览、成分股比较、情绪与行情关系、异常候选和研究证据查询。确定性 Python 工具计算数值，DeepSeek 负责调用和解释。进度见 [PROGRESS.md](PROGRESS.md)。
 
 既有短期预测研究作为证据保留。多轮实验未发现稳定的情绪增量，冻结模型在影子检验中未优于训练期上涨比例参照。[个股有限试点](docs/results/company_pilot_v1.md) · [大盘背景和广度](docs/results/context_v1.md) · [影子预测](docs/results/shadow_v1.md)
 

@@ -1,5 +1,7 @@
 # 数据字典与已收集数据
 
+跨行业试点的数据申请字段、已有资产和待验收项见[数据前置条件](cross_industry_pilot.md#1-先把数据备齐)。下表列示已有光通信项目快照。
+
 ## 目录与版本
 
 `docs/data_manifest.json` 是迁入数据的相对路径、字节数与 SHA-256 清单；`docs/records/2026-11-12-migration.json` 记录 19 个文件的迁移时状态。说明和脚本迁入后可修改，数据快照只读。真实数据未进入 Git，成员按 `data/README.md` 准备。
