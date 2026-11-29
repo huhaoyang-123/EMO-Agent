@@ -16,6 +16,7 @@ from emo_agent.analysis.constituents import compare_constituents
 from emo_agent.analysis.loader import COLUMNS, DataError, date_pair, load_analysis_data
 from emo_agent.analysis.overview import get_market_overview
 from emo_agent.analysis.relation import analyze_sentiment_market_relation
+from emo_agent.analysis.review import ReviewSnapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "configs/agent_v1.json").read_text(encoding="utf-8"))
@@ -167,6 +168,7 @@ def test_anomaly_uses_prior_valid_history_including_before_requested_period(data
     ("get_research_evidence", "[]"), ("get_research_evidence", '{"topic":"all","topic":"shadow_test"}'),
     ("detect_anomalies", '{"start_date":"2025-04-01","end_date":"2025-04-30","metric":"net_sentiment","threshold":NaN}'),
     ("compare_constituents", '{"start_date":"2025-04-01","end_date":"2025-04-30","metric":"net_sentiment","top_n":true}'),
+    ("screen_sentiment_synchrony", '{"start_date":"2025-04-01","end_date":"2025-04-30","sector":"../data"}'),
 ])
 def test_tool_registry_blocks_unlisted_or_invalid_requests(data, name, arguments):
     with pytest.raises(ValueError):
@@ -191,9 +193,17 @@ def _native_reply(request_id, *, calls=None, content=None):
     ("分析四月行情", "get_market_overview", {"start_date": APRIL[0], "end_date": APRIL[1]}),
     ("四月情绪和行情哪些日背离", "analyze_sentiment_market_relation", {"start_date": APRIL[0], "end_date": APRIL[1]}),
     ("情绪有预测价值吗", "get_research_evidence", {"topic": "all"}),
+    ("筛查四月银行板块同向升温", "screen_sentiment_synchrony",
+     {"start_date": APRIL[0], "end_date": APRIL[1], "sector": "480000"}),
 ])
-def test_deepseek_tool_round_trip_over_http(data, question, name, args):
+def test_deepseek_tool_round_trip_over_http(data, question, name, args, monkeypatch):
     requests = []
+    if name == "screen_sentiment_synchrony":
+        snapshot = ReviewSnapshot(Path("."), {}, pd.DataFrame([
+            {"sector": "480000", "vintage": "late", "date": APRIL[0], "entry": True,
+             "state": "bearish_sync", "valid": 30, "hot": 12},
+        ]))
+        monkeypatch.setattr("emo_agent.agent.registry.load_review_snapshot", lambda _: snapshot)
 
     def respond(request):
         assert request.url.path == "/chat/completions"
@@ -202,12 +212,16 @@ def test_deepseek_tool_round_trip_over_http(data, question, name, args):
         if len(requests) == 1:
             assert body["thinking"] == {"type": "disabled"}
             assert body["model"] == "deepseek-flash"
-            assert len(body["tools"]) == 5 and all(t["type"] == "function" for t in body["tools"])
+            assert len(body["tools"]) == 6 and all(t["type"] == "function" for t in body["tools"])
+            assert name in {t["function"]["name"] for t in body["tools"]}
             return _native_reply("ask", calls=[(name, args)])
         messages = body["messages"]
         assert messages[-2]["tool_calls"][0]["id"] == messages[-1]["tool_call_id"] == "ask-0"
         assert messages[-1]["role"] == "tool"
-        assert "series" not in json.loads(messages[-1]["content"])
+        result = json.loads(messages[-1]["content"])
+        assert "series" not in result and "error" not in result
+        if name == "screen_sentiment_synchrony":
+            assert result["results"][0]["state"] == "bearish_sync" and "curve" not in result
         return _native_reply("answer", content="工具结果给出了对应的观察。")
 
     with OpenAI(base_url="https://api.deepseek.com", api_key="test-key", max_retries=0,

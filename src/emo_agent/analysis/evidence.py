@@ -5,7 +5,7 @@ from emo_agent.audit import safe_path
 from .loader import read_json
 
 TOPICS = ("index_baseline", "sentiment_stability", "company_pilot", "market_context",
-          "shadow_test", "data_limitations", "all")
+          "shadow_test", "data_limitations", "sentiment_synchrony", "all")
 
 
 def get_research_evidence(topic="all", *, root=None):

@@ -2,6 +2,7 @@
 from emo_agent.analysis.anomalies import ANOMALY_METRICS
 from emo_agent.analysis.evidence import TOPICS
 from emo_agent.analysis.loader import COMPANY_METRICS
+from emo_agent.analysis.review import SECTORS
 
 DATE = {"type": "string", "pattern": r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "YYYY-MM-DD"}
 DATES = {"start_date": DATE, "end_date": DATE}
@@ -38,4 +39,10 @@ TOOLS = [
           "threshold": bounded("number", 0.5, 10, 2.5)}),
     tool("get_research_evidence", "查询正式研究结论。回答情绪预测有效性、历史模型评价和数据限制时使用。",
          {"topic": choice(TOPICS, default="all")}),
+    tool("screen_sentiment_synchrony",
+         "筛查历史跨公司股吧同步事件与覆盖。汽车 280000、家电 330000、银行 480000、光通信 931723。"
+         "sync 为同向同步，mixed 为广泛升温但方向分散，all 为两者。日期范围含起止。"
+         "只返回事件识别证据；事件后价格和匹配排查在本地历史复盘页查看。",
+         {**DATES, "sector": choice((*SECTORS, "all"), default="all"),
+          "episode_state": choice(("sync", "mixed", "all"), default="sync")}),
 ]

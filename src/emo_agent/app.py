@@ -11,7 +11,9 @@ from emo_agent.agent.orchestrator import MAX_QUESTION_CHARS, ask
 from emo_agent.agent.registry import ToolRegistry
 from emo_agent.agent.schemas import TOOLS
 from emo_agent.analysis.loader import DataError, config_at, load_analysis_data
+from emo_agent.analysis.review import SOURCE_URLS, STATES
 from emo_agent.audit import audit_project
+from emo_agent.review_view import SECTOR_LABELS, SELECTIONS, summary, workbench
 
 TITLES = {
     "get_market_overview": "市场概览",
@@ -19,6 +21,7 @@ TITLES = {
     "analyze_sentiment_market_relation": "情绪与行情",
     "detect_anomalies": "异常候选",
     "get_research_evidence": "研究证据",
+    "screen_sentiment_synchrony": "跨公司情绪同步",
 }
 SOURCE_NAMES = {
     "index_prices": "光通信指数行情", "sentiment": "股吧统计情绪",
@@ -30,10 +33,12 @@ EXAMPLES = (
     "2025 年上半年哪些历史成分股的讨论热度上升最明显？列出前五名。",
     "2025 年上半年哪些交易日情绪偏正面，但指数下跌？",
     "此前的实验是否支持用股吧情绪预测指数涨跌？",
+    "筛查 2021 年 7 至 8 月银行股吧出现的同向同步事件。",
 )
 PARAM_LABELS = {"metric": "指标", "direction": "排序方向", "top_n": "展示公司数",
                 "return_window": "收益窗口（交易日）", "lookback": "历史观测窗口",
-                "threshold": "Z 分数阈值", "topic": "研究主题"}
+                "threshold": "Z 分数阈值", "topic": "研究主题",
+                "sector": "板块", "episode_state": "事件类型"}
 GITHUB = "https://github.com/huhaoyang-123/EMO-Agent/blob/main/"
 
 
@@ -132,9 +137,18 @@ def _show(result, widget_key="direct"):
         _table(result["results"])
     elif name == "get_research_evidence":
         for item in result["results"]:
-            st.markdown(f"**{item['title']}** · {item['finding']} {item['limit']} [来源]({GITHUB}{item['source']})")
-    for warning in result.get("warnings", []):
-        st.info(warning)
+            link = SOURCE_URLS.get(item["source"], GITHUB + item["source"])
+            st.markdown(f"**{item['title']}** · {item['finding']} {item['limit']} [来源]({link})")
+    elif name == "screen_sentiment_synchrony":
+        summary(result)
+        if result["results"]:
+            _table([{"事件首日": row["date"], "板块": SECTOR_LABELS[row["sector"]],
+                     "状态": STATES[row["state"]], "有效公司": row["valid"], "升温公司": row["hot"]}
+                    for row in result["results"]])
+            st.caption("可在「历史复盘」中查看贡献公司、实际价格路径及匹配条件。")
+    if name != "screen_sentiment_synchrony":
+        for warning in result.get("warnings", []):
+            st.info(warning)
     with st.expander("本次分析的数据依据"):
         st.json({k: v for k, v in result.items() if k not in ("series", "divergence_records", "results")})
 
@@ -150,14 +164,17 @@ def _direct(registry, availability):
             dates = st.columns(2)
             params["start_date"] = dates[0].date_input("开始日期", value=pd.Timestamp("2025-01-01")).isoformat()
             params["end_date"] = dates[1].date_input("结束日期", value=pd.Timestamp("2025-03-31")).isoformat()
-            st.caption(f"股吧统计截至 {availability['sentiment']['max_date']}。")
+            if name != "screen_sentiment_synchrony":
+                st.caption(f"股吧统计截至 {availability['sentiment']['max_date']}。")
         for key, rule in properties.items():
             if key in params:
                 continue
             default = rule.get("default")
             if "enum" in rule:
                 options = rule["enum"]
-                params[key] = st.selectbox(PARAM_LABELS[key], options, index=options.index(default) if default in options else 0)
+                formatter = {"sector": SECTOR_LABELS.get, "episode_state": SELECTIONS.get}.get(key, str)
+                params[key] = st.selectbox(PARAM_LABELS[key], options, format_func=formatter,
+                                           index=options.index(default) if default in options else 0)
             elif rule["type"] == "boolean":
                 params[key] = st.checkbox("同时查看股吧情绪", default)
             else:
@@ -190,7 +207,7 @@ def _chat(registry, config, root):
     else:
         example, use_example = None, False
         st.info("使用 DeepSeek 对话前，请在项目根目录的 .env 中填好密钥并刷新本页。"
-                "五项分析工具可在「工具直查」中直接运行。")
+                "分析工具可在「工具直查」中直接运行。")
     history = st.session_state.setdefault("chat", [])
     shown = 0
     for entry in history:
@@ -218,10 +235,16 @@ def _chat(registry, config, root):
 
 
 def main():
-    st.set_page_config(page_title="EMO-Agent · 光通信分析", page_icon="📈", layout="wide")
-    st.title("光通信板块市场与情绪分析")
-    st.caption("中证光通信主题指数 931723 · 历史行情、成分股广度与股吧统计")
+    st.set_page_config(page_title="EMO-Agent · 情绪研究工作台", page_icon="📈", layout="wide")
     root = Path(os.getenv("EMO_AGENT_DATA_ROOT", str(Path.cwd()))).resolve()
+    with st.sidebar:
+        st.header("EMO-Agent")
+        mode = st.radio("工作区", ["历史复盘", "工具直查", "DeepSeek 对话"], label_visibility="collapsed")
+    if mode == "历史复盘":
+        workbench(root)
+        return
+    st.title("工具直查" if mode == "工具直查" else "DeepSeek 对话")
+    st.caption("光通信主题指数、历史成分股与跨板块股吧研究")
     try:
         config = config_at(root)
         data = _load(root, _version(root, config))
@@ -237,7 +260,6 @@ def main():
             info = data.availability[name]
             st.caption(f"{title} · {info['min_date']} 至 {info['max_date']}")
     registry = ToolRegistry(data, root)
-    mode = st.radio("分析方式", ["DeepSeek 对话", "工具直查"], horizontal=True)
     if mode == "DeepSeek 对话":
         _chat(registry, config, root)
     else:

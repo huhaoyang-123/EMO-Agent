@@ -30,6 +30,13 @@
     "limit": "批量历史回顾，仅评价该窗口，不能等同实时预测或可执行策略收益。",
     "source": "docs/results/shadow_v1.md"
   },
+  "sentiment_synchrony": {
+    "title": "跨公司股吧同向同步",
+    "finding": "汽车、家电、银行 3,251 个有效行业日记录到 4 个同向同步日，合为两次银行偏空候选。两例去掉头部三家公司后升温广度均低于预设门槛。",
+    "limit": "两个候选相隔五个交易日，合格价格对照为零。收益增量样本不足，仅供历史复盘。",
+    "source": "docs/records/2026-11-29-sentiment-synchrony-results.md",
+    "related": "docs/records/2026-11-29-sentiment-synchrony-freeze.md"
+  },
   "data_limitations": {
     "title": "股吧统计数据的解释边界",
     "finding": "情绪统计截至 2026-06-30。统计时段用于对齐，真实发布时间和修订历史仍未核实。",

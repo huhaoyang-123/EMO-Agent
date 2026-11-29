@@ -29,7 +29,7 @@ if errorlevel 1 (
 )
 
 echo Starting EMO-Agent. Keep this window open while using the browser.
-%PYTHON_CMD% -m uv run --locked streamlit run src/emo_agent/app.py --server.headless=false --server.showEmailPrompt=false
+%PYTHON_CMD% -m uv run --locked streamlit run src/emo_agent/app.py --server.address=127.0.0.1 --server.headless=false --server.showEmailPrompt=false
 if errorlevel 1 goto failed
 popd
 exit /b 0
