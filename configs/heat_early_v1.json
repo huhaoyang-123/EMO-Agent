@@ -1,0 +1,16 @@
+{
+  "source_start": "2019-01-01",
+  "training_start": "2019-01-02",
+  "test_start": "2020-01-01",
+  "test_end": "2022-12-31",
+  "last_price_day": "2023-01-31",
+  "state_horizon": 20,
+  "clusters": 6,
+  "sectors": {
+    "28": "280000",
+    "33": "330000",
+    "48": "480000"
+  },
+  "minimum_negative_quarters": 8,
+  "minimum_negative_industries": 2
+}

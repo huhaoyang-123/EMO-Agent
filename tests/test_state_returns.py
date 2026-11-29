@@ -3,7 +3,15 @@ import pandas as pd
 import pytest
 
 from emo_agent.state_experiment import assign_states, core_contrast, score
-from emo_agent.state_returns import outcome_fields, sentiment_features
+from emo_agent.state_returns import outcome_fields, peer_returns, sentiment_features
+
+
+def test_peer_return_uses_dated_members_without_target():
+    clock = pd.bdate_range("2025-01-02",periods=3,name="date")
+    totals = pd.DataFrame({"sum":[.12,.08,.04],"count":[3,1,1],"size":[3,3,2]},index=clock)
+    company = pd.DataFrame({"date":clock[:2],"daily":[.06,.08]})
+    actual = peer_returns(totals,company,clock,.5)
+    np.testing.assert_allclose(actual,[.03,np.nan,.04],equal_nan=True)
 
 
 def test_forward_benchmark_uses_exact_market_dates_and_leaves_tail_missing():
