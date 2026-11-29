@@ -64,6 +64,17 @@ def active_grid(intervals, calendar):
     return result
 
 
+def peer_returns(stats, dates, calendar, minimum_coverage):
+    """Daily equal-weight return after removing the target from its peers."""
+    own = dates.set_index("date").daily.reindex(calendar)
+    present = pd.Series(calendar.isin(dates.date),index=calendar)
+    count = stats["count"]-own.notna().astype(int)
+    expected = stats["size"]-present.astype(int)
+    return ((stats["sum"]-own.fillna(0))/count).where(
+        count.gt(0) & count.ge(minimum_coverage*expected)
+    )
+
+
 def build_panel(calendar, members, sentiment, prices, optical_members, optical_sentiment,
                 optical_close, market_close, config, collect_paths=None):
     horizon = config["horizon"]
@@ -108,11 +119,7 @@ def build_panel(calendar, members, sentiment, prices, optical_members, optical_s
             if code not in stock_by_code:
                 continue
             series = stock_by_code[code].reindex(calendar)
-            member_daily = dates.set_index("date")["daily"].reindex(calendar)
-            present = pd.Series(calendar.isin(dates.date), index=calendar)
-            count = stats["count"] - member_daily.notna().astype(int)
-            expected = stats["size"] - present.astype(int)
-            peers = ((stats["sum"]-member_daily.fillna(0))/count).where(count.gt(0) & count.ge(member_min*expected))
+            peers = peer_returns(stats,dates,calendar,member_min)
             if collect_paths is not None:
                 collect_paths("company", sector, code, series.price, peers)
             company_parts.append(outcome_fields(series.price, series.daily, peers, horizon)
