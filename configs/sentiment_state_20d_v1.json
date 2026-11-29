@@ -1,0 +1,27 @@
+{
+  "seed": 42,
+  "horizon": 20,
+  "state_days": 5,
+  "history_days": 60,
+  "minimum_state_days": 4,
+  "minimum_history_days": 40,
+  "minimum_posts": 20,
+  "minimum_member_coverage": 0.5,
+  "heat_quantile": 0.75,
+  "clusters": 6,
+  "cluster_initializations": 20,
+  "ridge_alpha": 1,
+  "bootstrap_repetitions": 2000,
+  "bootstrap_block_days": 20,
+  "prediction_start": "2023-11-28",
+  "prediction_end": "2026-06-30",
+  "label_date_limit": "2026-07-07",
+  "minimum_positive_industries": 2,
+  "minimum_quarters": 4,
+  "industries": {
+    "280000": "汽车",
+    "330000": "家用电器",
+    "480000": "银行",
+    "931723": "光通信"
+  }
+}
