@@ -1,6 +1,6 @@
 # 光通信周报 Agent 与股吧增量验证
 
-[任务 #42](https://github.com/huhaoyang-123/EMO-Agent/issues/42) · `research/42-weekly-report-evaluation` · 以[工作台 PR #41](https://github.com/huhaoyang-123/EMO-Agent/pull/41)为基底。[冻结样本和判分规则](2026-11-29-weekly-report-freeze.md)
+[任务 #42](https://github.com/huhaoyang-123/EMO-Agent/issues/42) · `research/42-weekly-report-evaluation` · [PR #43](https://github.com/huhaoyang-123/EMO-Agent/pull/43) 待审，以[工作台 PR #41](https://github.com/huhaoyang-123/EMO-Agent/pull/41)为基底。[冻结样本和判分规则](2026-11-29-weekly-report-freeze.md)
 
 ## 结果
 
