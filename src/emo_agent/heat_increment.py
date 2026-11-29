@@ -77,7 +77,7 @@ def fit_walk_forward(frame, folds, calendar, config):
     frame = frame.dropna(subset=["volume_shock"]).copy()
     frame["label_end"] = frame.date.map(pd.Series(calendar,index=calendar).shift(-config["horizon"]))
     frame["heating"] = frame.arm.eq("rise").astype(int)
-    past = ["relative_20","volatility_20","past5"]
+    past = ["past_relative_20","volatility_20","past5"]
     additional = ["event_return","past4","volume_shock"]
     absolute = [column+"_abs" for column in additional]
     frame[absolute] = frame[additional].abs()

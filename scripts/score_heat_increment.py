@@ -83,6 +83,7 @@ def main(run_id):
     volume = volume_surprise(prices,clock,config)
     controls = pd.read_csv(PANEL_RUN/"company_panel.csv",usecols=[*KEYS,"relative_20","volatility_20"],
                            dtype={"code":str,"sector":str},parse_dates=["date"])
+    controls = controls.rename(columns={"relative_20":"past_relative_20"})
     data = pd.read_csv(PATH_RUN/"company_complete_paths.csv",dtype={"code":str,"sector":str},parse_dates=["date"])
     coverage = pd.read_csv(PATH_RUN/"company_coverage.csv",dtype={"code":str,"sector":str},parse_dates=["date"])
     frame = features(data,volume,config)
