@@ -1,12 +1,14 @@
 # 项目进度
 
-更新日期：2026-11-21（Asia/Shanghai）
+更新日期：2026-11-26（Asia/Shanghai）
 
 ## 当前阶段
 
-阶段6个股有限试点已在本地完成：Issue #11，feat/11-company-pilot。方案、模型、评估和独立验证均完成；结果 docs/results/company_pilot_v1.md。本轮代码与结果已提交推送，[PR #12](https://github.com/huhaoyang-123/EMO-Agent/pull/12)待审未合并；远程测试按提交记录于Issue #11及PR检查页。前置PR #10已在本轮核实合并。
+历史市场与情绪分析 Agent 的 MVP 已实现五项只读工具、DeepSeek 原生 Tool Calls、Streamlit 对话及离线工具直查。[开发规范 v1.0](docs/agent_development.md) · [MVP Issue #20](https://github.com/huhaoyang-123/EMO-Agent/issues/20) · [开发及验收记录](docs/records/2026-11-26-analysis-agent-mvp.md)
 
-本轮固定三组A行情、B加关注度、C加方向，两个期限均未通过预先设定的稳定增量继续门槛。不会自动扩大特征/模型搜索或收集其他数据源。以下阶段1—5条目保留当时记录。
+task3/task6 交接数据已迁入本地。开发规范由 [PR #19](https://github.com/huhaoyang-123/EMO-Agent/pull/19) 提交，MVP 以该规范分支为基线。[迁入与校验记录](docs/records/2026-11-26-agent-spec-handoff.md)
+
+主线代码已包含个股试点（PR #12）、交接复现（PR #13）、大盘背景与广度（PR #15）及影子预测（PR #17）。历史研究经过复现和评估，作为产品的研究证据保留。以下历史条目中的发布状态对应各阶段记录当时。
 
 ## 已完成
 
@@ -32,7 +34,7 @@
 
 ## 下一步
 
-完成阶段6结果审阅与PR；冻结本轮证据，不把“比指数恶化得少”称为正增益。现有面板/模型代码可继续复用，但Agent与更多数据源的投入需要新的、明确的信息假设。当前不自动追加训练。
+审阅 MVP 后，用本机配置的 DeepSeek 密钥完成服务端实连验收并复核演示问答。现有的本地分析、合成测试和协议联调可重复运行。
 
 ## 已知限制
 
