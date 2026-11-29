@@ -17,7 +17,7 @@ from emo_agent.state_returns import active_grid, sentiment_features
 from emo_agent.synchrony import SYNC, catalogue, curves, pair_events, pair_paths, verdict
 
 ROOT = Path(__file__).resolve().parents[1]
-EARLY = ROOT/"data/derived/heat_early_v1/aligned"
+EARLY = ROOT/"data/derived/heat_early_v1/aligned_cutoff_fixed"
 LATE = ROOT/"data/derived/cross_industry_v1"
 MARKET = ROOT/"data/input"
 COMPANY = ROOT/"data/derived/company_pilot_v1"
