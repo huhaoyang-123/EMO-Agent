@@ -1,6 +1,6 @@
 # 数据字典与已收集数据
 
-跨行业试点的数据申请字段、已有资产和待验收项见[数据前置条件](cross_industry_pilot.md#1-先把数据备齐)。下表列示已有光通信项目快照。
+跨行业试点的数据申请字段见[数据前置条件](cross_industry_pilot.md#1-先把数据备齐)。申万历史分类、BaoStock 证券名录及停牌状态、CSMAR 个股行情已整理至本地 `data/raw/cross_industry_v1/`。已验收的三个行业公司日、逐折归属及字段限制见[数据与对齐验收记录](records/2026-11-29-cross-industry-alignment.md)。下表列示既有光通信项目快照。
 
 ## 目录与版本
 

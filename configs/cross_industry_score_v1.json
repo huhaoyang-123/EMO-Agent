@@ -1,0 +1,61 @@
+{
+  "dataset": "data/derived/cross_industry_v1/aligned",
+  "optical_run": "outputs/company_pilot_v1",
+  "sectors": {
+    "280000": "汽车",
+    "330000": "家用电器",
+    "480000": "银行"
+  },
+  "horizons": [
+    1,
+    5
+  ],
+  "primary_horizon": 5,
+  "C": 0.01,
+  "threshold": 0.5,
+  "seed": 42,
+  "bootstrap_repetitions": 2000,
+  "bootstrap_block_length": 10,
+  "interval_quantiles": [
+    0.025,
+    0.975
+  ],
+  "company_market": [
+    "stock_return_1",
+    "stock_return_5",
+    "stock_return_20",
+    "stock_volatility_5",
+    "stock_volatility_20",
+    "volume_heat_20",
+    "log_turnover",
+    "log_float_value",
+    "industry_return_1",
+    "industry_return_5",
+    "industry_return_20",
+    "industry_volatility_20"
+  ],
+  "controls": [
+    "slot_coverage",
+    "hour_coverage",
+    "window_hours",
+    "sentiment_missing",
+    "heat_history_missing",
+    "direction_history_missing"
+  ],
+  "attention": [
+    "log_post_rate",
+    "post_heat_20"
+  ],
+  "direction": [
+    "net_sentiment",
+    "sentiment_change_5"
+  ],
+  "minimum_positive_sectors": 2,
+  "minimum_positive_quarters": 4,
+  "attention_bands": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "availability": "interval_end_only_publication_unverified"
+}
