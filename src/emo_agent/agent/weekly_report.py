@@ -31,12 +31,16 @@ def render_weekly(text, results):
     if evidence is None:
         return "本轮没有生成周报。请提供一个光通信历史周区间，或检查工具状态。"
     focus, follow = "market", "none"
+    attention = evidence.get("attention")
+    confirmed = attention and attention["lead"] and attention["lead"]["confirmed"]
     try:
         decision = json.loads(text or "")
         if not isinstance(decision, dict) or set(decision) != {"focus", "next"}:
             raise ValueError
         choice, action = decision["focus"], decision["next"]
         if choice not in ("market", "session") or not isinstance(action, str) or action not in FOLLOW_UP:
+            raise ValueError
+        if action == "attention" and not confirmed:
             raise ValueError
         focus, follow = choice, action
         evidence["model_selection_valid"] = True
@@ -45,7 +49,7 @@ def render_weekly(text, results):
     market = evidence["market"]
     key_day = evidence["key_day"]
     start, end = evidence["requested"]
-    actual = " 至 ".join(evidence["actual"]) if evidence["actual"] else "无交易日"
+    actual = " 至 ".join(evidence["actual"]) if evidence["actual"] else "无指数日记录"
     coverage = evidence["coverage"]
     body = [f"## 光通信周报 · {start} 至 {end}", "",
             f"实际覆盖 {actual}。指数 {coverage['price_days']} 日、同期收益 {coverage['common_days']} 日、"
@@ -62,15 +66,13 @@ def render_weekly(text, results):
             session += "缺少该日的成分股广度。"
         summary.insert(0 if focus == "session" else 1, session)
     body.extend(summary)
-    attention = evidence.get("attention")
-    confirmed = attention and attention["lead"] and attention["lead"]["confirmed"]
     if attention is not None:
         if confirmed:
             row = attention["lead"]
             body.append(f"**额外股吧观察 {row['date']}。** 当日上涨占比 {row['breadth_up']:.1%}，"
                         f"净情绪 {_percent(row['net_sentiment'])}。"
                         f"{row['heated']}/{row['available']} 家有观测公司较自身历史升温，"
-                        f"其中 {row['aligned']} 家与板块净情绪同向。此为同期观察。")
+                        f"其中 {row['aligned']} 家与板块净情绪同向。此为按统计时段对齐的同期观察。")
         else:
             body.append("该周未得到核验通过的额外股吧线索。" if attention["observed_days"] else
                         "股吧与市场广度没有同期有效观测。")

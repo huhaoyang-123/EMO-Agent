@@ -67,14 +67,19 @@ def build_sector_weekly_review(data, start_date, end_date, *, include_sentiment=
             weekly[label] = number((1 + common[f"{label}_return"]).prod() - 1)
         weekly["relative"] = weekly["sector"] - weekly["benchmark"]
     notices = []
-    if days.empty:
-        notices.append("所选区间没有指数交易日，无法计算周收益。")
+    min_date, max_date = prices.date.min(), prices.date.max()
+    if last < min_date or first > max_date:
+        notices.append("所选区间超出指数快照覆盖，实际交易与周收益不可判断。")
+    elif days.empty:
+        notices.append("所选区间位于快照覆盖内，未记录指数交易日，无法计算周收益。")
     elif len(common) != len(days):
         notices.append("存在同期价格或起始锚点缺失，无法给出整周收益。")
     if count["breadth_days"] < count["price_days"]:
         notices.append("部分交易日缺少成分股广度。")
     if days.source.eq("csindex_backfill").any():
         notices.append("包含指数发布前回算行情。")
+    if len(days) and (first < min_date or last > max_date):
+        notices.append("查询跨出快照覆盖，周收益仅代表实际有记录的交易日。")
     result = {
         "tool": WEEKLY_NAME, "requested": [start_date, end_date], "actual": period(days), "coverage": count,
         "market": weekly, "key_day": records(ranked.head(1)[list(WEEKLY_FIELDS)])[0] if len(ranked) else None,

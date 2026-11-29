@@ -11,12 +11,14 @@ from openai import OpenAI
 
 from emo_agent.agent.orchestrator import ask
 from emo_agent.agent.registry import ToolRegistry
+from emo_agent.agent.weekly_report import render_weekly
 from emo_agent.analysis.anomalies import detect_anomalies
 from emo_agent.analysis.constituents import compare_constituents
 from emo_agent.analysis.loader import COLUMNS, DataError, date_pair, load_analysis_data
 from emo_agent.analysis.overview import get_market_overview
 from emo_agent.analysis.relation import analyze_sentiment_market_relation
 from emo_agent.analysis.review import ReviewSnapshot
+from emo_agent.analysis.weekly import build_sector_weekly_review
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "configs/agent_v1.json").read_text(encoding="utf-8"))
@@ -132,6 +134,27 @@ def test_overview_uses_separate_source_ranges_and_first_last_close(data):
     assert beyond["sentiment_metrics"] is None and beyond["observations"] == 11
     assert any("股吧统计情绪可用日期" in line for line in beyond["warnings"])
     assert get_market_overview(data, *APRIL, False)["data_quality"]["sentiment_missing_days"] is None
+
+
+def test_weekly_report_uses_previous_close_and_degrades_without_synchronized_prices(data):
+    start, end = "2025-04-02", "2025-04-04"
+    complete = build_sector_weekly_review(data, start, end)
+    assert complete["market"]["sector"] == pytest.approx(0.03)
+    assert complete["market"]["relative"] == pytest.approx(0)
+    assert complete["key_day"]["date"] == "2025-04-02T00:00:00"
+    data.market_prices = data.market_prices.iloc[1:]
+    partial = build_sector_weekly_review(data, start, end)
+    assert partial["coverage"]["common_days"] == 2
+    assert partial["market"]["sector"] is None
+    assert partial["key_day"]["date"] == "2025-04-03T00:00:00"
+
+
+def test_weekly_report_distinguishes_absent_coverage_and_rejects_unbacked_focus(data):
+    evidence = build_sector_weekly_review(data, "2027-01-11", "2027-01-15")
+    text = render_weekly('{"focus":"market","next":"attention"}', [evidence])
+    assert not evidence["model_selection_valid"]
+    assert "超出指数快照覆盖" in text and "无指数日记录" in text
+    assert "建议核查" not in text
 
 
 def test_constituent_ranking_excludes_ineligible_and_preserves_missing(data):

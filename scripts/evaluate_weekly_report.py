@@ -146,8 +146,9 @@ def baseline_checks(results, truth, sources):
                 row["breadth_observations"] == truth["coverage"]["breadth_days"])
     # Legacy overview lacks daily benchmark returns and breadth alongside its index series.
     factual_day = truth["key_day"] is None
+    cited = {sources[name] for name in ("index_prices", "market_prices", "context_daily")}
     return dict(dates=row["actual_period"] == truth["actual"], coverage=coverage, market=prices,
-                key_day=factual_day, sources=set(sources.values()) >= set(row["sources"]),
+                key_day=factual_day, sources=cited <= set(row["sources"]),
                 missing=truth["actual"] is not None or bool(row["warnings"]))
 
 
