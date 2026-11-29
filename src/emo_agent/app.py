@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from emo_agent.agent.client import create_client
+from emo_agent.agent.client import create_client, deepseek_settings
 from emo_agent.agent.orchestrator import MAX_QUESTION_CHARS, ask
 from emo_agent.agent.registry import ToolRegistry
 from emo_agent.agent.schemas import TOOLS
@@ -172,12 +172,14 @@ def _direct(registry, availability):
         _show(previous)
 
 
-def _chat(registry, config):
+def _chat(registry, config, root):
+    configured_key, configured_model = deepseek_settings(root)
     with st.sidebar:
         key = st.text_input("DeepSeek API 密钥", type="password",
-                            help="可留空并从 DEEPSEEK_API_KEY 读取。本地会话仅在请求时使用。")
-        model = st.text_input("DeepSeek 模型", value=os.getenv("DEEPSEEK_MODEL") or config["model"])
-        configured = bool(key.strip() or os.getenv("DEEPSEEK_API_KEY", "").strip())
+                            help="项目根目录的 .env 已配置时可留空。此处仅作本次会话的临时覆盖。")
+        model = st.text_input("DeepSeek 模型", value=configured_model or config["model"])
+        effective_key = key.strip() or configured_key
+        configured = bool(effective_key)
         st.caption("接口已配置，连接将在提问时验证" if configured else "接口未配置，可使用工具直查")
         st.caption("对话模式会将问题、最近会话及精简的工具结果发送给 DeepSeek。")
     if configured:
@@ -187,7 +189,8 @@ def _chat(registry, config):
             use_example = False
     else:
         example, use_example = None, False
-        st.info("使用 DeepSeek 对话前请在本机配置密钥。五项分析工具可在「工具直查」中直接运行。")
+        st.info("使用 DeepSeek 对话前，请在项目根目录的 .env 中填好密钥并刷新本页。"
+                "五项分析工具可在「工具直查」中直接运行。")
     history = st.session_state.setdefault("chat", [])
     shown = 0
     for entry in history:
@@ -203,7 +206,7 @@ def _chat(registry, config):
             st.text(question)
         with st.chat_message("assistant"):
             with st.spinner("正在调用分析工具…"):
-                with create_client(config, api_key=key) as client:
+                with create_client(config, api_key=effective_key) as client:
                     answer = ask(question, registry, client, config, model=model.strip(), history=history)
             st.text(answer.text)
             for result in answer.results:
@@ -236,7 +239,7 @@ def main():
     registry = ToolRegistry(data, root)
     mode = st.radio("分析方式", ["DeepSeek 对话", "工具直查"], horizontal=True)
     if mode == "DeepSeek 对话":
-        _chat(registry, config)
+        _chat(registry, config, root)
     else:
         _direct(registry, data.availability)
 
