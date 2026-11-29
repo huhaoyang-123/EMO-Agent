@@ -1,0 +1,10 @@
+{
+  "previous": 10,
+  "forward": 20,
+  "early": 5,
+  "seed": 42,
+  "bootstrap_repetitions": 2000,
+  "bootstrap_block_days": 20,
+  "minimum_positive_industries": 2,
+  "minimum_quarters": 4
+}
