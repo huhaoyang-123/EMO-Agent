@@ -1,6 +1,6 @@
 # EMO-Agent 研究工作台首版
 
-[任务 #40](https://github.com/huhaoyang-123/EMO-Agent/issues/40) · `product/40-research-workbench` · 以[同步实验 PR #39](https://github.com/huhaoyang-123/EMO-Agent/pull/39)分支为基底。
+[任务 #40](https://github.com/huhaoyang-123/EMO-Agent/issues/40) · `product/40-research-workbench` · [PR #41](https://github.com/huhaoyang-123/EMO-Agent/pull/41) 待审，以[同步实验 PR #39](https://github.com/huhaoyang-123/EMO-Agent/pull/39)分支为基底。
 
 ## 研究员可以完成的任务
 
