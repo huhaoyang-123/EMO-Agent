@@ -78,7 +78,7 @@ def catalogue(features, clock, start, end, config):
 MATCH = ["heat_share","past_relative","past_benchmark","volatility"]
 
 
-def pair_events(paths, config):
+def pair_events(paths, config, audit=None):
     """Nearest prespecified match within the same sector and calendar half-year."""
     sync = paths[paths.entry & paths.state.isin(SYNC)].sort_values(["vintage","date","sector"])
     controls = paths[paths.entry & paths.state.eq("mixed")]
@@ -88,9 +88,16 @@ def pair_events(paths, config):
     for i,row in sync.iterrows():
         pool = controls[controls.vintage.eq(row.vintage) & controls.sector.eq(row.sector) &
                         controls.halfyear.eq(row.halfyear) & ~controls.index.isin(used)]
+        same_halfyear = len(pool)
         pool = pool[pool.position.sub(row.position).abs().ge(config["minimum_event_gap"])]
         differences = (pool[MATCH]-row[MATCH].astype(float)).abs()/limits
         candidates = differences[differences.le(1).all(axis=1)].sum(axis=1).sort_values(kind="stable")
+        if audit is not None:
+            eligible = differences.le(1).cummin(axis=1).sum()
+            audit.append(dict(vintage=row.vintage,sector=row.sector,date=row.date,
+                              same_halfyear=same_halfyear,date_gap=len(pool),
+                              matched_heat=int(eligible.heat_share),matched_relative=int(eligible.past_relative),
+                              matched_benchmark=int(eligible.past_benchmark),matched_volatility=int(eligible.volatility)))
         if not candidates.empty:
             key = candidates.index[0]
             used.add(key)

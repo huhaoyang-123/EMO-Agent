@@ -192,6 +192,28 @@ def chart(tables, output):
     plt.close(fig)
 
 
+def chart_cases(paths, config, output):
+    episodes = paths[paths.state.isin(SYNC)]
+    if episodes.empty:
+        return
+    days = list(range(-config["previous"],config["forward"]+1))
+    fig,axes = plt.subplots(1,2,figsize=(10.8,4.1),layout="constrained")
+    for ax,series in zip(axes,["raw","relative"],strict=True):
+        values = episodes[[f"{series}_{d}" for d in days]].to_numpy(dtype=float)
+        for i,(sector,date) in enumerate(episodes[["sector","date"]].itertuples(index=False,name=None)):
+            ax.plot(days,100*values[i],label=f"{sector} · {date:%Y-%m-%d}")
+        ax.axvline(0,color="#475569",lw=.8)
+        ax.axhline(0,color="#9aa4b2",lw=.8)
+        ax.set_xlabel("Trading days since synchronized forum state")
+        ax.set_ylabel("Cumulative return (%)")
+        ax.set_title("Raw return" if series=="raw" else "Return relative to peer industries")
+        ax.grid(axis="y",alpha=.2)
+        ax.legend(frameon=False,fontsize=8)
+    fig.suptitle("Observed synchrony episodes · historical cases",fontweight="bold")
+    fig.savefig(output,dpi=170)
+    plt.close(fig)
+
+
 def score(out, config):
     manifest = json.loads((out/"catalogue.json").read_text(encoding="utf8"))
     for base,checks in [(ROOT,manifest["inputs"]),(out,manifest["artifacts"])]:
@@ -201,12 +223,14 @@ def score(out, config):
     events = pd.read_csv(out/"events.csv",dtype={"sector":str},parse_dates=["date"])
     paths,inputs = price_paths(events,config)
     paths.to_csv(out/"price_paths.csv",index=False)
+    chart_cases(paths,config,out/"synchrony_case_paths.png")
     coverage = paths.groupby(["vintage","sector","state"]).size().rename("with_complete_path").reset_index()
     events.groupby(["vintage","sector","state"]).size().rename("detected").reset_index().merge(
         coverage,on=["vintage","sector","state"],how="left").fillna(0).to_csv(out/"path_coverage.csv",index=False)
     details = {}
+    audit_rows = []
     for label,pool in [("primary",paths[paths.sector.ne("931723")]),("optical",paths[paths.sector.eq("931723")])]:
-        pairs = pair_events(pool,config)
+        pairs = pair_events(pool,config,audit=audit_rows)
         pairs.to_csv(out/f"{label}_pairs.csv",index=False)
         # Freeze the same matches for the deterministic leave-top-three diagnostic.
         parts = {"all":pairs,"retained":pairs.loc[pairs.retained.astype(bool)]}
@@ -224,6 +248,9 @@ def score(out, config):
                 verdict=verdict(subset,estimates,config))
             if label=="primary" and mode=="all":
                 chart(estimates,out/"primary_matched_paths.png")
+    pd.DataFrame(audit_rows,columns=["vintage","sector","date","same_halfyear","date_gap","matched_heat",
+                                    "matched_relative","matched_benchmark","matched_volatility"]).to_csv(
+                                        out/"matching_feasibility.csv",index=False)
     write_json(out/"decision.json",details)
     write_json(out/"run.json",dict(code_commit=git_revision(ROOT),
         inputs={p.relative_to(ROOT).as_posix():sha256(p) for p in inputs},
