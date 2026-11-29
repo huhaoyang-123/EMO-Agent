@@ -1,0 +1,22 @@
+{
+  "horizon": 5,
+  "previous": 10,
+  "seed": 42,
+  "bootstrap_block_days": 20,
+  "bootstrap_repetitions": 2000,
+  "pre5_bins": [
+    -0.01,
+    0,
+    0.01
+  ],
+  "daily_return_bins": [
+    -0.01,
+    0.01
+  ],
+  "volume_history": 20,
+  "minimum_volume_days": 15,
+  "ridge_alpha": 1,
+  "tail_from": "2026-06-09",
+  "tail_through": "2026-06-30",
+  "attenuation_fraction": 0.5
+}

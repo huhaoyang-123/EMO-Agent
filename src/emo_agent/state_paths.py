@@ -147,7 +147,7 @@ def industry_cells(daily, strata, arms, clock, counts, columns):
     return means(np.asarray(points),0), means(np.asarray(draws),0)
 
 
-def aggregate(daily, strata, arms, dates, config, company, columns):
+def aggregate(daily, strata, arms, dates, config, company, columns, adjusted_tests=8):
     records = []
     for fold in ["all", *dates.fold.unique()]:
         active = dates if fold=="all" else dates[dates.fold.eq(fold)]
@@ -175,7 +175,8 @@ def aggregate(daily, strata, arms, dates, config, company, columns):
                 sample = differences[:,i]
                 sample = sample[np.isfinite(sample)]
                 lo,hi = np.quantile(sample,[.025,.975]) if len(sample) else [np.nan,np.nan]
-                adj_lo,adj_hi = (np.quantile(sample,[.025/8,1-.025/8]) if key in METRICS and len(sample)
+                tail = .025/adjusted_tests
+                adj_lo,adj_hi = (np.quantile(sample,[tail,1-tail]) if key in METRICS and len(sample)
                                  else (np.nan,np.nan))
                 records.append(dict(fold=fold,sector=sector,outcome=key,arm1=point[0,i],arm2=point[1,i],
                                     difference=point[0,i]-point[1,i],low=lo,high=hi,
