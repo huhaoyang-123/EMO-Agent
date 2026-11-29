@@ -4,6 +4,8 @@
 
 ## 当前阶段
 
+光通信周报试点真实 DeepSeek 对照为旧版 2/9、报告版 9/9，一次响应耗时中位数 5.71 秒和 1.54 秒。股吧在 17 个有观测普通周中新增 8 个可复核日期，核验比例 8/12，恰好到预定门槛。命令行试点可用，网页报告入口与研究员用时、采纳率尚待验证。[实验和复跑](docs/records/2026-11-29-weekly-report-results.md) · [任务 #42](https://github.com/huhaoyang-123/EMO-Agent/issues/42)
+
 研究工作台首版已实现。首页可离线筛查并复盘历史同向升温，核对贡献公司、实际价格路径和对照，导出带来源的笔记。DeepSeek 对话增加受限的历史目录工具。以多轮研究结论限定使用范围，后续用研究员任务完成率、用时和可查证性评价工作台。[开发验收](docs/records/2026-11-29-research-workbench.md) · [任务 #40](https://github.com/huhaoyang-123/EMO-Agent/issues/40)
 
 跨公司股吧同步三项实验完成。3,251 个合格行业日只有 4 天同向同步、2 次进入，均为银行偏空。去掉头部三家公司后均跌出门槛，合格价格对照为 0。发现并修正早期股吧聚合日期错误，重跑后原“升温五日弱势未重现”的结论不变。[结果、纠正与复跑](docs/records/2026-11-29-sentiment-synchrony-results.md) · [任务 #38](https://github.com/huhaoyang-123/EMO-Agent/issues/38)

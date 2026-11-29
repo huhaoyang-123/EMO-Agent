@@ -46,6 +46,16 @@ python -m uv run --locked emo-agent agent "分析 2025 年一季度光通信板�
 
 下一轮改进按 [Agent 评估与优化方案](docs/agent_evaluation_plan.md) 建立外部验收基准，再比较不同工作流和数据增量。
 
+### 光通信周报试点
+
+配置本机 DeepSeek 后，可用命令行试用自然语言周报。每题限一个不超过七个自然日的历史区间。附加 `--sentiment` 可以加入核验通过的股吧观察。默认网页入口仍为历史复盘工作台。
+
+```powershell
+python -m uv run --locked emo-agent weekly-report "请复盘 2025-07-14 至 2025-07-18 的光通信 931723" --sentiment
+```
+
+[周报对照与试点结果](docs/records/2026-11-29-weekly-report-results.md)
+
 ## 安装与验证
 
 需要 Python 3.13、Git 和 uv 0.13.7。Windows/macOS/Linux 均从仓库根目录执行；示例不依赖本机绝对路径。
