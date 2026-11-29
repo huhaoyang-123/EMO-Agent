@@ -36,10 +36,12 @@ def data():
     index["eligible"] = True
     context = pd.DataFrame({name: 0.4 for name in COLUMNS["context_daily"] if name != "date"}, index=range(20))
     context["date"] = dates
-    company = pd.DataFrame({name: [0.2, 100, 0.1, None] for name in COLUMNS["company_daily"] if name not in ("date", "code", "eligible")})
+    company = pd.DataFrame({name: [0.2, 100, 0.1, None] for name in COLUMNS["company_daily"]
+                            if name not in ("date", "code", "eligible", "member_at_cutoff")})
     company["date"] = [dates[0], dates[1], dates[0], dates[1]]
     company["code"] = ["000001", "000001", "000002", "000002"]
     company["eligible"] = [True, False, True, True]
+    company["member_at_cutoff"] = True
     prices = index[["date", "close"]].assign(amount_100m=5, source="csindex_official")
     return SimpleNamespace(
         index_daily=index, context_daily=context, company_daily=company,

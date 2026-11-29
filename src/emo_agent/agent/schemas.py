@@ -3,6 +3,7 @@ from emo_agent.analysis.anomalies import ANOMALY_METRICS
 from emo_agent.analysis.evidence import TOPICS
 from emo_agent.analysis.loader import COMPANY_METRICS
 from emo_agent.analysis.review import SECTORS
+from emo_agent.analysis.weekly import WEEKLY_NAME
 
 DATE = {"type": "string", "pattern": r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "YYYY-MM-DD"}
 DATES = {"start_date": DATE, "end_date": DATE}
@@ -46,3 +47,6 @@ TOOLS = [
          {**DATES, "sector": choice((*SECTORS, "all"), default="all"),
           "episode_state": choice(("sync", "mixed", "all"), default="sync")}),
 ]
+
+WEEKLY_TOOL = tool(WEEKLY_NAME, "计算 931723 光通信某一周的同期收益、与中证全指的差、关键日和成分股广度。"
+                   "按用户日期传参，至多七个自然日。", DATES)

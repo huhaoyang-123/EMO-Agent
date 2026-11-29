@@ -23,7 +23,7 @@ COLUMNS = {
                     "amount_relative_20", "sentiment_missing", "eligible", *SENTIMENT_METRICS),
     "context_daily": ("date", "market_return_1", "market_volatility_20",
                       "relative_return_5", "breadth_up", "return_dispersion", "breadth_n"),
-    "company_daily": ("date", "code", "eligible", "slot_coverage", *COMPANY_METRICS),
+    "company_daily": ("date", "code", "eligible", "member_at_cutoff", "slot_coverage", *COMPANY_METRICS),
     "index_company_daily": ("date", "return_1", "return_5", "net_sentiment", "eligible"),
     "index_prices": ("date", "close", "amount_100m", "source"),
     "market_prices": ("date", "close"),
@@ -78,11 +78,12 @@ def _read_frame(path, columns, relative):
             raise ValueError("日期或公司日键重复")
         if "code" in frame and not frame.code.str.fullmatch(r"[0-9]{6}").fillna(False).all():
             raise ValueError("证券代码格式错误")
-        if "eligible" in frame:
-            if not frame.eligible.isin([True, False]).all():
-                raise ValueError("eligible 字段无效")
-            frame["eligible"] = frame.eligible.astype(bool)
-        for column in set(columns) - {"date", "code", "eligible", "source"}:
+        boolean_fields = {"eligible", "member_at_cutoff"} & set(columns)
+        for field in boolean_fields:
+            if not frame[field].isin([True, False]).all():
+                raise ValueError(f"{field} 字段无效")
+            frame[field] = frame[field].astype(bool)
+        for column in set(columns) - {"date", "code", "source"} - boolean_fields:
             frame[column] = pd.to_numeric(frame[column], errors="raise")
             if np.isinf(frame[column]).any():
                 raise ValueError(f"{column} 有无穷值")

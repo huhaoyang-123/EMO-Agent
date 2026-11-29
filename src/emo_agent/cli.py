@@ -43,14 +43,17 @@ def main() -> int:
     se.add_argument("--end")
     agent = commands.add_parser("agent", help="ask DeepSeek to analyze the local historical data")
     agent.add_argument("question")
+    report = commands.add_parser("weekly-report", help="ask DeepSeek for a historical optical-sector weekly report")
+    report.add_argument("question")
+    report.add_argument("--sentiment", action="store_true", help="include validated forum-attention evidence")
     direct = commands.add_parser("agent-tool", help="run a read-only analysis tool without an API key")
     direct.add_argument("tool")
     direct.add_argument("arguments", help="tool parameters as a JSON object")
     check = commands.add_parser("agent-check", help="verify local inputs and display analysis coverage")
-    for command in (agent, direct, check):
+    for command in (agent, report, direct, check):
         command.add_argument("--root", type=Path, default=None)
     args = parser.parse_args()
-    if args.command in {"agent", "agent-tool", "agent-check"}:
+    if args.command in {"agent", "weekly-report", "agent-tool", "agent-check"}:
         import os
         from emo_agent.analysis.loader import config_at, load_analysis_data
 
@@ -64,17 +67,19 @@ def main() -> int:
                 return 0
             from emo_agent.agent.registry import ToolRegistry
 
-            registry = ToolRegistry(data, root)
+            registry = ToolRegistry(data, root, weekly_sentiment=getattr(args, "sentiment", False))
             if args.command == "agent-tool":
                 result = registry.execute(args.tool, args.arguments)
             else:
                 from emo_agent.agent.client import create_client, deepseek_settings
                 from emo_agent.agent.orchestrator import ask
+                from emo_agent.agent.weekly_report import ask_weekly_report
 
                 config = config_at(root)
                 api_key, model = deepseek_settings(root)
                 with create_client(config, api_key=api_key) as client:
-                    answer = ask(args.question, registry, client, config, model=model)
+                    run = ask_weekly_report if args.command == "weekly-report" else ask
+                    answer = run(args.question, registry, client, config, model=model)
                 result = {"answer": answer.text, "results": answer.results}
             print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
             return 0
