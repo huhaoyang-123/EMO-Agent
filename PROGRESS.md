@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-研究优先级已转向跨行业个股试点。已核对本地输入、制定[研究计划与验收标准](docs/cross_industry_pilot.md)，并建立[数据任务 #25](https://github.com/huhaoyang-123/EMO-Agent/issues/25)。当前缺跨行业历史归属与同口径个股行情。模型尚未评分。[本阶段记录](docs/records/2026-11-29-cross-industry-plan.md)
+跨行业个股试点的数据准备、对齐及光通信复现已验收。家用电器、汽车、银行共 428 个代码，254,269 个预期公司日。评价期最低联合覆盖率 98.34%，最低可比较公司数 42。两个期限标签均逐行复核。光通信 31,001 个合格公司日及 83 份模型和评分产物已复现。跨行业模型待评分。[验收记录](docs/records/2026-11-29-cross-industry-alignment.md) · [数据任务 #25](https://github.com/huhaoyang-123/EMO-Agent/issues/25)
 
 现有 Windows 双击入口和本机 `.env` 已实现。Agent 工具质量评估方案留作产品后续工作。[评估与优化方案](docs/agent_evaluation_plan.md) · [实施记录](docs/records/2026-11-29-agent-launch-and-evaluation.md)
 
@@ -38,7 +38,7 @@ task3/task6 交接数据已迁入本地。开发规范 [PR #19](https://github.c
 
 ## 下一步
 
-先按 #25 获取历史行业区间与证券名录，用训练期股吧热度冻结对照行业，再补入选公司日行情。两个样例月与全窗口覆盖均经验收后再生成标签并复现原光通信对照。
+以已验收的公司日面板与逐折归属启动独立评分任务，按既定 A/B/C 和 5 日主检验计算跨行业情绪增益。并列报告光通信时注明两次 CSMAR 导出在流通市值和成交金额上的实测差异。
 
 ## 已知限制
 
