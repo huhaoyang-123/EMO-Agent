@@ -49,4 +49,4 @@
 
 ## 5. 当前进度
 
-[计划任务 #24](https://github.com/huhaoyang-123/EMO-Agent/issues/24) 及 PR #26 交付本方案。[数据任务 #25](https://github.com/huhaoyang-123/EMO-Agent/issues/25) 已完成行业锁定、样例对账、全窗口覆盖检查、标签生成和原光通信复现，具体见[验收记录](records/2026-11-29-cross-industry-alignment.md)。后续依次锁定评分配置、逐季评分、发布结论。
+[计划任务 #24](https://github.com/huhaoyang-123/EMO-Agent/issues/24) 及 PR #26 交付本方案。[数据任务 #25](https://github.com/huhaoyang-123/EMO-Agent/issues/25) 完成行业锁定、样例对账、全窗口覆盖检查、标签生成和原光通信复现，见[验收记录](records/2026-11-29-cross-industry-alignment.md)。[评分任务 #28](https://github.com/huhaoyang-123/EMO-Agent/issues/28) 完成评分配置锁定、六季度向前评价与去留决定，见[评分报告](results/cross_industry_score_v1.md)。
