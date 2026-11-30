@@ -4,6 +4,8 @@
 
 ## 当前阶段
 
+研究工作台首版已实现。首页可离线筛查并复盘历史同向升温，核对贡献公司、实际价格路径和对照，导出带来源的笔记。DeepSeek 对话增加受限的历史目录工具。以多轮研究结论限定使用范围，后续用研究员任务完成率、用时和可查证性评价工作台。[开发验收](docs/records/2026-11-29-research-workbench.md) · [任务 #40](https://github.com/huhaoyang-123/EMO-Agent/issues/40)
+
 跨公司股吧同步三项实验完成。3,251 个合格行业日只有 4 天同向同步、2 次进入，均为银行偏空。去掉头部三家公司后均跌出门槛，合格价格对照为 0。发现并修正早期股吧聚合日期错误，重跑后原“升温五日弱势未重现”的结论不变。[结果、纠正与复跑](docs/records/2026-11-29-sentiment-synchrony-results.md) · [任务 #38](https://github.com/huhaoyang-123/EMO-Agent/issues/38)
 
 用新收到的 2019–2022 股吧和个股行情完成早期历史复验。采用修正底表后，原匹配口径五日差为 −0.085 个百分点，完整控制后为 +0.014，区间均跨零。早期样本未重现稳定的五日弱势，升温未改善预测误差。[早期复验与复跑](docs/records/2026-11-29-early-heat-results.md) · [任务 #36](https://github.com/huhaoyang-123/EMO-Agent/issues/36)

@@ -9,6 +9,7 @@ from emo_agent.analysis.constituents import compare_constituents
 from emo_agent.analysis.evidence import get_research_evidence
 from emo_agent.analysis.overview import get_market_overview
 from emo_agent.analysis.relation import analyze_sentiment_market_relation
+from emo_agent.analysis.review import load_review_snapshot, screen
 
 from .schemas import TOOLS
 
@@ -55,6 +56,9 @@ class ToolRegistry:
             get_market_overview, compare_constituents, analyze_sentiment_market_relation, detect_anomalies
         )}
         self._tools["get_research_evidence"] = partial(get_research_evidence, root=root)
+        self._tools["screen_sentiment_synchrony"] = (
+            lambda **args: screen(load_review_snapshot(root), **args)
+        )
 
     def execute(self, name, raw):
         args = _parse(name, raw)

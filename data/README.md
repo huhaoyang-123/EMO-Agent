@@ -20,3 +20,7 @@
 | `task6_shadow_outputs.zip` | `outputs/shadow_v1/` | `freeze.json` 中记录的输入、配置和模型哈希，以及 `shadow_log.csv` 的逐行引用 |
 
 `audit-data` 的清单仍覆盖原 17 份基础输入。两项交接另按各自元数据校验。中证全指行情截至 2026-10-09，个股日收益截至 2026-10-19，情绪统计截至 2026-06-30。准备 Agent 时按数据源分别展示可用日期。[开发规范](../docs/agent_development.md) · [交接记录](../docs/records/2026-11-26-agent-spec-handoff.md)
+
+## 研究工作台交接
+
+通过团队授权渠道取得冻结复盘包，解压到仓库根目录。包内的六个 CSV 应位于 `outputs/sentiment_synchrony_v1_cutoff_fixed/`。工作台读取时按 `configs/review_snapshot_v1.json` 核验 SHA-256，所有交接数据留在 Git 忽略目录。只有离线「历史复盘」可用这组六个文件独立运行。[快照键和复跑方法](../docs/records/2026-11-29-sentiment-synchrony-results.md)
