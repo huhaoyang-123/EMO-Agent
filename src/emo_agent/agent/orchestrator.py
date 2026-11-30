@@ -24,7 +24,7 @@ def _json(data):
 
 def _for_model(result):
     # The full series and detailed tables remain local for deterministic rendering.
-    condensed = {k: v for k, v in result.items() if k not in ("series", "divergence_records")}
+    condensed = {k: v for k, v in result.items() if k not in ("series", "divergence_records", "daily")}
     if "results" in condensed:
         condensed["results"] = condensed["results"][:20]
     return _json(condensed)
@@ -61,11 +61,12 @@ def _perform(registry, name, args, seconds):
         pool.shutdown(wait=False, cancel_futures=True)
 
 
-def ask(question, registry, client, config, *, model=None, history=()):
+def ask(question, registry, client, config, *, model=None, history=(), tools=TOOLS,
+        prompt=SYSTEM_PROMPT, render=_safe_summary):
     question = question.strip()
     if not question or len(question) > MAX_QUESTION_CHARS:
         return Answer("请输入长度合适的分析问题。", [])
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": prompt}]
     for item in list(history)[-6:]:
         if item["role"] in ("user", "assistant"):
             messages.append({"role": item["role"], "content": item["content"][:MAX_QUESTION_CHARS]})
@@ -73,11 +74,12 @@ def ask(question, registry, client, config, *, model=None, history=()):
     results = []
     limit = config["max_tool_calls"]
     rounds = config["max_tool_rounds"]
+    allowed = {tool["function"]["name"] for tool in tools}
     try:
         for turn in range(rounds + 1):
             allow_calls = turn < rounds and len(results) < limit
             completion = client.chat.completions.create(
-                model=model or config["model"], messages=messages, tools=TOOLS,
+                model=model or config["model"], messages=messages, tools=tools,
                 tool_choice="auto" if allow_calls else "none",
                 extra_body={"thinking": {"type": "disabled"}}, max_tokens=1400,
             )
@@ -88,7 +90,7 @@ def ask(question, registry, client, config, *, model=None, history=()):
             calls = message.tool_calls or []
             if not calls:
                 text = message.content if choice.finish_reason == "stop" else None
-                return Answer(_safe_summary(text, results), results)
+                return Answer(render(text, results), results)
             if not allow_calls or len(calls) > limit - len(results):
                 return Answer("本轮已达到工具调用上限。请缩小问题范围。", results)
             ids = [call.id for call in calls]
@@ -97,7 +99,9 @@ def ask(question, registry, client, config, *, model=None, history=()):
             messages.append({"role": "assistant", "content": message.content,
                              "tool_calls": [call.model_dump(include={"id", "type", "function"}) for call in calls]})
             for call in calls:
-                value = _perform(registry, call.function.name, call.function.arguments, config["tool_timeout_seconds"])
+                name = call.function.name
+                value = (_perform(registry, name, call.function.arguments, config["tool_timeout_seconds"])
+                         if name in allowed else {"tool": name, "error": "请求了未注册的分析工具。"})
                 results.append(value)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": _for_model(value)})
                 if value.get("error") == "分析工具超时。":
@@ -110,4 +114,4 @@ def ask(question, registry, client, config, *, model=None, history=()):
         hints = {401: "请核对或更新 DeepSeek 密钥。", 402: "请检查 DeepSeek 账户余额。",
                  429: "请求过于频繁，请稍后重试。"}
         return Answer(f"DeepSeek 请求失败。{hints.get(exc.status_code, '请核对模型设置或稍后重试。')}", results)
-    return Answer(_safe_summary(None, results), results)
+    return Answer(render(None, results), results)

@@ -10,10 +10,11 @@ from emo_agent.analysis.evidence import get_research_evidence
 from emo_agent.analysis.overview import get_market_overview
 from emo_agent.analysis.relation import analyze_sentiment_market_relation
 from emo_agent.analysis.review import load_review_snapshot, screen
+from emo_agent.analysis.weekly import WEEKLY_NAME, build_sector_weekly_review
 
-from .schemas import TOOLS
+from .schemas import TOOLS, WEEKLY_TOOL
 
-SCHEMAS = {entry["function"]["name"]: entry["function"]["parameters"] for entry in TOOLS}
+SCHEMAS = {entry["function"]["name"]: entry["function"]["parameters"] for entry in (*TOOLS, WEEKLY_TOOL)}
 VALUE_TYPES = {"string": (str,), "integer": (int,), "number": (int, float), "boolean": (bool,)}
 
 
@@ -51,7 +52,7 @@ def _parse(name, raw):
 
 
 class ToolRegistry:
-    def __init__(self, data, root):
+    def __init__(self, data, root, *, weekly_sentiment=False):
         self._tools = {fn.__name__: partial(fn, data) for fn in (
             get_market_overview, compare_constituents, analyze_sentiment_market_relation, detect_anomalies
         )}
@@ -59,6 +60,7 @@ class ToolRegistry:
         self._tools["screen_sentiment_synchrony"] = (
             lambda **args: screen(load_review_snapshot(root), **args)
         )
+        self._tools[WEEKLY_NAME] = partial(build_sector_weekly_review, data, include_sentiment=weekly_sentiment)
 
     def execute(self, name, raw):
         args = _parse(name, raw)
