@@ -1,0 +1,34 @@
+{
+  "score_periods": {
+    "early": [
+      "2020-01-01",
+      "2022-12-31"
+    ],
+    "late": [
+      "2025-01-01",
+      "2026-06-30"
+    ]
+  },
+  "minimum_company_observations": 20,
+  "minimum_company_coverage": 0.8,
+  "heat_quantile": 0.75,
+  "direction_quantile": 0.75,
+  "broad_heat_share": 0.35,
+  "aligned_share_among_hot": 0.6,
+  "aligned_share_all": 0.2,
+  "mixed_min_each": 0.1,
+  "remove_top": 3,
+  "previous": 5,
+  "forward": 20,
+  "main_horizon": 5,
+  "minimum_event_gap": 20,
+  "max_heat_difference": 0.1,
+  "max_relative_return_difference": 0.02,
+  "max_benchmark_return_difference": 0.02,
+  "max_volatility_difference": 0.01,
+  "minimum_pairs": 12,
+  "minimum_sectors": 2,
+  "minimum_halfyears": 4,
+  "bootstrap_repetitions": 2000,
+  "seed": 42
+}

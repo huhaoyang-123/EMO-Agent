@@ -100,7 +100,7 @@ def main():
     slots = session_windows(clock,config)
     stock = (BASE/"market/prices_*.parquet").as_posix()
     posts = (BASE/"guba/book_*.parquet").as_posix()
-    out = BASE/"aligned"
+    out = BASE/"aligned_cutoff_fixed"
     out.mkdir(exist_ok=True)
     with duckdb.connect() as sql:
         sql.register("grid",grid)
@@ -122,7 +122,8 @@ def main():
         if any(v for k,v in audit.items() if k!="missing_market_rows"):
             raise ValueError("Raw input failed alignment audit")
         sql.execute("""
-            CREATE TABLE trace AS SELECT g.*,s.date,s.hours,s.end_at FROM g
+            CREATE TABLE trace AS SELECT g.excel_row,g.Scode,g.Date AS source_date,g.Time,
+                g.Tpostnum,g.Pospostnum,g.Negpostnum,g.Neupostnum,g.book_id,s.date AS date,s.hours,s.end_at FROM g
             JOIN slots s ON g.Date=s.source_day::DATE AND g.Time=s.slot
             JOIN grid u ON s.date=u.date AND g.Scode=u.code
         """)
@@ -137,6 +138,14 @@ def main():
             WHERE u.date <= DATE '2022-12-30'
             ORDER BY code,date
         """)
+        audit["post_cutoff_company_days"] = sql.execute("""
+            SELECT count(*) FROM sentiment WHERE latest > date+INTERVAL 16 HOUR
+        """).fetchone()[0]
+        audit["excess_hours_company_days"] = sql.execute("""
+            SELECT count(*) FROM sentiment WHERE hours > expected_hours
+        """).fetchone()[0]
+        if audit["post_cutoff_company_days"] or audit["excess_hours_company_days"]:
+            raise ValueError("Company-day aggregation breaks cutoff or observed-hour bounds")
         sql.execute(f"COPY trace TO '{(out/'source_trace.parquet').as_posix()}'")
         sql.execute(f"COPY sentiment TO '{(out/'sentiment.parquet').as_posix()}'")
         sql.execute(f"""COPY (SELECT distinct Stkcd AS code,Trddt AS date,Adjprcnd,Dretnd,Dnshrtrd

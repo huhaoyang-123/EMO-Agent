@@ -7,7 +7,7 @@ CONTROL = ["relative_5", "relative_20", "volatility_20", "coverage"]
 STATES = [f"{heat}_{tone}" for heat in ("ordinary", "hot") for tone in ("bearish", "normal", "bullish")]
 
 
-def sentiment_features(rows, calendar, config):
+def sentiment_features(rows, calendar, config, include_post_rates=False):
     """Current five days and a disjoint trailing history on the full calendar."""
     columns = ["posts", "pos", "neg", "hours", "expected_hours"]
     recent, history = config["state_days"], config["history_days"]
@@ -23,12 +23,17 @@ def sentiment_features(rows, calendar, config):
         posts = totals.posts.where(totals.posts.ge(config["minimum_posts"]))
         coverage = frame.hours.rolling(recent, min_periods=config["minimum_state_days"]).sum()
         coverage /= frame.expected_hours.rolling(recent, min_periods=config["minimum_state_days"]).sum()
-        results.append(pd.DataFrame({
+        result = pd.DataFrame({
             "date": calendar, "code": code, "coverage": coverage.to_numpy(),
             "heat": (np.log1p(totals.posts.where(posts.notna()) / totals.hours) - np.log1p(previous_rate)).to_numpy(),
             "direction": ((totals.pos-totals.neg)/posts - previous_signed).to_numpy(),
             "directional_share": ((totals.pos+totals.neg)/posts).to_numpy(),
-        }))
+        })
+        if include_post_rates:
+            current_rate = totals.posts / totals.hours
+            result["post_rate_change"] = (current_rate-previous_rate).to_numpy()
+            result["current_net"] = ((totals.pos-totals.neg)/posts).to_numpy()
+        results.append(result)
     return pd.concat(results, ignore_index=True)
 
 

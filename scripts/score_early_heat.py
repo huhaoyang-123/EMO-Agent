@@ -15,7 +15,7 @@ from emo_agent.state_paths import classify, windows
 from emo_agent.state_returns import CONTROL, STATE, active_grid, outcome_fields, peer_returns, sentiment_features
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT/"data/derived/heat_early_v1/aligned"
+BASE = ROOT/"data/derived/heat_early_v1/aligned_cutoff_fixed"
 KEYS = ["date","sector","code"]
 
 
@@ -103,6 +103,8 @@ def main(run_id):
     members = pd.read_csv(BASE/"members.csv",dtype={"code":str,"sector":str},parse_dates=["in_date","out_date"])
     with duckdb.connect() as con:
         posts, prices = [con.read_parquet(str(BASE/(name+".parquet"))).df() for name in ("sentiment","prices")]
+    if posts.latest.gt(posts.date+pd.Timedelta(hours=16)).any():
+        raise ValueError("Post-cutoff observations in early company-day input")
     volume = volume_surprise(prices,calendar,baseline)
     securities = market_panel(calendar,members,prices)
     components = []
