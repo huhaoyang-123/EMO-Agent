@@ -1,0 +1,57 @@
+{
+  "sectors": [
+    "280000",
+    "330000",
+    "480000"
+  ],
+  "horizons": [
+    1,
+    5
+  ],
+  "window": "all_available",
+  "structure": "pooled",
+  "regularization_C": 0.01,
+  "threshold": 0.5,
+  "blocks": [
+    10,
+    20
+  ],
+  "seed": 42,
+  "repetitions": 2000,
+  "primary_horizon": 5,
+  "minimum_improvement_pct": 2,
+  "primary_arms": {
+    "attention": "E"
+  },
+  "market": [
+    "stock_return_1",
+    "stock_return_5",
+    "stock_return_20",
+    "stock_volatility_5",
+    "stock_volatility_20",
+    "volume_heat_20",
+    "log_turnover",
+    "log_float_value"
+  ],
+  "control": [
+    "slot_coverage",
+    "hour_coverage",
+    "window_hours",
+    "sentiment_missing",
+    "heat_history_missing",
+    "direction_history_missing",
+    "heat_rise_missing"
+  ],
+  "input_sha256": {
+    "configs/sentiment_state_20d_v1.json": "affee043d2ddd5fcf96ab1da6bde77f4ab87c0c92fe304dd26cd23fb7807758e",
+    "configs/company_pilot_v1.json": "568e5ea9691337bb2861312cc1527f60a2d91d05e4ea36f0b59c72350336fade",
+    "src/emo_agent/state_returns.py": "cc8400c9d7e35d08fc04105f550f393df7e3cb3ad2c42519a2a1fa40f35b4e9e",
+    "src/emo_agent/state_paths.py": "2d3f7f39e7599c998d420d5dfe54b2d9455df0181785e92d4eb2024c176ccafd",
+    "src/emo_agent/stability.py": "8a641de25d31b827ccf2c5e801af1cf4beb3efe9af0b614e52ff826828fceb89",
+    "src/emo_agent/company.py": "12f5784bb0711d1e756bd41690079a3fef00ca083d202fdc1ad8240024027000",
+    "data/derived/heat_early_v1/market/calendar.csv": "eee2f9cf91708b8b05adb0af95479c01f4a58c33edf5edc7767cc309bf48e0e3",
+    "data/input/market/trading_calendar.csv": "f8625a87dee682ca5441e646e9900805bbb3398f0e34594241f5be8ed34dd907",
+    "outputs/historical_expansion_20261203_v1/run_manifest.json": "e4b71349245b99c87505c79612765a938e3ff9216d8ea1c4e16e68e76c01de6a",
+    "outputs/historical_expansion_20261203_v1/field_dictionary.md": "588c31dd63651b439ed7d7cd7ab5b798cb8542185f3f295ad8fb6819d305e40e"
+  }
+}
