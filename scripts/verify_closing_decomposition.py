@@ -44,8 +44,9 @@ def main():
         p.error("Invalid run identifier")
     verify_inputs()
     config = read(CONFIG)
+    all_predictions = []
     verified = []
-    for name, base, arm in [("attention", "A0", "E")]:
+    for name, base, arm in [("attention", "A0", "E"), ("sentiment", "A_attention", "D")]:
         run = ROOT / "outputs" / f"{name}_decomposition_{args.run_id}"
         manifest_path = run / "run_manifest.json"
         manifest = read(manifest_path)
@@ -53,6 +54,7 @@ def main():
             if digest(run / file) != expected:
                 raise ValueError(f"Output hash mismatch: {file}")
         predictions = pd.read_parquet(run / "paired_predictions.parquet")
+        all_predictions.append(predictions)
         keys = ["fold", "horizon", "date", "code", "sector", "actual", "label_end_date"]
         old = pd.read_parquet(HIST / "stage2_paired_predictions.parquet")
         old = old[old.window.eq("all_available") & old.structure.eq("pooled")]
@@ -80,6 +82,7 @@ def main():
                 results.append(dict(horizon=horizon, block=length, **actual))
         print(name, results, flush=True)
         verified.append((run, manifest, results))
+    pd.testing.assert_series_equal(all_predictions[0].E, all_predictions[1].A_attention, check_names=False)
     for run, manifest, results in verified:
         manifest["verification_code_sha256"] = digest(Path(__file__))
         write(run / "independent_verification.json", {
@@ -88,7 +91,7 @@ def main():
         })
         manifest["outputs"]["independent_verification.json"] = digest(run / "independent_verification.json")
         write(run / "run_manifest.json", manifest)
-    print("Independent attention rescoring verified.", flush=True)
+    print("Independent rescoring and shared reference verified.", flush=True)
 
 
 if __name__ == "__main__":
