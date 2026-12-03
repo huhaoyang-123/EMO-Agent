@@ -145,11 +145,13 @@ name = "emo-agent"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "altair" },
     { name = "joblib" },
     { name = "lxml" },
     { name = "numpy" },
     { name = "openai" },
     { name = "pandas" },
+    { name = "pyarrow" },
     { name = "python-dotenv" },
     { name = "scikit-learn" },
     { name = "streamlit" },
@@ -162,11 +164,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "altair", specifier = ">=6,<7" },
     { name = "joblib", specifier = ">=1.4,<2" },
     { name = "lxml", specifier = ">=5,<7" },
     { name = "numpy", specifier = ">=2.2,<3" },
     { name = "openai", specifier = ">=2,<3" },
     { name = "pandas", specifier = ">=2.2,<3" },
+    { name = "pyarrow", specifier = ">=26,<27" },
     { name = "python-dotenv", specifier = ">=1.1,<2" },
     { name = "scikit-learn", specifier = ">=1.6,<2" },
     { name = "streamlit", specifier = ">=1.49,<2" },

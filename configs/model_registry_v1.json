@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "index_logit_v1",
+      "industries": [
+        "optical"
+      ],
+      "target": "931723 未来区间收盘上涨",
+      "horizons": [
+        1,
+        5
+      ],
+      "train_cutoffs": [
+        "2025-12-31"
+      ],
+      "validation": {
+        "period": [
+          "2026-01-05",
+          "2026-06-30"
+        ],
+        "method": "按时间切分；测试为历史评价",
+        "independent_prospective": false
+      },
+      "metrics": {
+        "brier_market_plus_guba_1d": 0.248337,
+        "brier_market_plus_guba_5d": 0.222614
+      },
+      "calibration": {
+        "method": "原基线未通过前瞻校准门槛",
+        "ece": null
+      },
+      "availability": "历史统计可得性约束；无完整逐日实时版本证明",
+      "status": "experimental",
+      "evidence": "index_baseline",
+      "limits": "验证期不支持稳定增量，5 日几乎全报上涨。"
+    },
+    {
+      "id": "shadow_market_v1",
+      "industries": [
+        "optical"
+      ],
+      "target": "931723 未来区间收盘上涨",
+      "horizons": [
+        1,
+        5
+      ],
+      "train_cutoffs": [
+        "2026-06-30"
+      ],
+      "validation": {
+        "period": [
+          "2026-07-01",
+          "2026-10-09"
+        ],
+        "method": "固定候选后历史批量检验 67 日",
+        "independent_prospective": false
+      },
+      "metrics": {
+        "reference_brier_1d": 0.2527,
+        "reference_brier_5d": 0.2669
+      },
+      "calibration": {
+        "method": "归档历史校准",
+        "ece_range": [
+          0.14,
+          0.22
+        ]
+      },
+      "availability": "历史统计可得性约束；无完整逐日实时版本证明",
+      "status": "disabled",
+      "evidence": "shadow_test",
+      "limits": "冻结模型 Brier 均弱于训练期上涨率。"
+    },
+    {
+      "id": "cross_industry_logit_v1",
+      "industries": [
+        "auto",
+        "appliance",
+        "bank"
+      ],
+      "target": "个股未来区间收盘上涨",
+      "horizons": [
+        1,
+        5
+      ],
+      "train_cutoffs": [
+        "2024-12-31",
+        "2025-03-31",
+        "2025-06-30",
+        "2025-09-30",
+        "2025-12-31",
+        "2026-03-31"
+      ],
+      "validation": {
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ],
+        "method": "六季度逐季前推，历史扩样、训练结构及关注与方向分解",
+        "independent_prospective": false
+      },
+      "metrics": {
+        "attention_gain_brier_5d": 0.00031011,
+        "sentiment_gain_brier_5d": 0.00000965
+      },
+      "calibration": {
+        "method": "测试样本分箱，见两项分解 calibration.csv；未前瞻验收",
+        "ece": null
+      },
+      "availability": "历史统计可得性约束；无完整逐日实时版本证明",
+      "status": "experimental",
+      "evidence": "sentiment_close",
+      "limits": "可得性未核实，历史样本参与开发、增量小。"
+    },
+    {
+      "id": "sentiment_state_v1",
+      "industries": [
+        "optical",
+        "auto",
+        "appliance",
+        "bank"
+      ],
+      "target": "未来相对同行或宽基 20 日收益",
+      "horizons": [
+        20
+      ],
+      "train_cutoffs": [
+        "2024-12-31",
+        "2025-03-31",
+        "2025-06-30",
+        "2025-09-30",
+        "2025-12-31",
+        "2026-03-31"
+      ],
+      "validation": {
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ],
+        "method": "六季度前推，岭回归与状态对照",
+        "independent_prospective": false
+      },
+      "metrics": {
+        "company_delta_mse_million": -2.07,
+        "industry_delta_mse_million": 21.79
+      },
+      "calibration": {
+        "method": "连续收益，未作方向概率校准",
+        "ece": null
+      },
+      "availability": "历史统计可得性约束；无完整逐日实时版本证明",
+      "status": "disabled",
+      "evidence": "state20",
+      "limits": "状态和方向未达冻结门槛。"
+    }
+  ]
+}

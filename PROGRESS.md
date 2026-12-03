@@ -1,8 +1,16 @@
 # 项目进度
 
-更新日期：2026-11-29（Asia/Shanghai）
+更新日期：2026-12-03（Asia/Shanghai）
 
 ## 当前阶段
+
+四行业分析统一到 2026-06-30。共同的成分、等权行情和股吧观察窗口为 2023-10-31 至 2026-06-30，共 645 个交易日。也补入三行业 2023 年断档，并核验 2019 年起的 931723 与 000985 指数日线。[数据覆盖记录](docs/records/2026-12-03-research-data-coverage.md)
+
+统一行业历史复盘 Agent 已在本地完成。Streamlit 和 `emo-agent research` 共用四行业数据注册、行情/广度、公司、股吧、异常、横比及证据报告。可沿关键日追问，预测入口只返回资格和待验证的因子，当前没有启用推理模型。全量 116 项测试及 17 项基础输入审计通过，四个行业的真实样例已独立对账。[统一设计文档](docs/EMO-Agent_统一行业金融研究Agent_设计文档.md) · [开发和验收记录](docs/records/2026-12-03-unified-industry-research.md)
+
+最后两项收束实验已完成。5 日连续关注度相对 Brier 改善约 0.124%，情绪方向约 0.0039%，两项区间上限均低于预设 2%。保留此前历史扩样证据，结束本轮历史样本上的实验搜索。[收束实验记录](docs/results/unified_agent_research_summary.md) · [PR #44](https://github.com/huhaoyang-123/EMO-Agent/pull/44) · [PR #45](https://github.com/huhaoyang-123/EMO-Agent/pull/45)
+
+历史扩样与跨行业四阶段研究已完成。加入 2019—2022 年历史数据后，原配对评价上的 1 日和 5 日 Brier 分数分别下降约 0.29% 和 0.66%。情绪方向相对已有行情和热度的增益低于预设 2% 门槛。[研究记录](docs/results/unified_agent_research_summary.md)
 
 股吧升温五日增量诊断已完成。旧差 −0.321 个百分点复现，严格可配对样本在加控制前已为 +0.145，加完为 +0.188，区间跨零。加入升温未改善预测误差。短窗方向相近，但与旧 5 日实验部分重叠，独立时期仍待取得。保留历史线索，暂缓隔夜分解。[结果与复跑](docs/records/2026-11-29-heat-increment-results.md) · [任务 #34](https://github.com/huhaoyang-123/EMO-Agent/issues/34)
 

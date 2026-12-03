@@ -5,11 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "emo-agent"
 version = "0.1.0"
-description = "Historical market and sentiment analysis Agent for CSI 931723"
+description = "Historical financial research Agent for four Chinese equity industries"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+  "altair>=6,<7",
   "numpy>=2.2,<3",
   "pandas>=2.2,<3",
+  "pyarrow>=26,<27",
   "scikit-learn>=1.6,<2",
   "lxml>=5,<7",
   "joblib>=1.4,<2",

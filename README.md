@@ -1,63 +1,46 @@
 # EMO Agent
 
-EMO-Agent 是面向**中证光通信主题指数（931723）及其历史成分公司**的本地金融市场与投资者情绪分析项目。通过自然语言调用 Python 工具，分析历史行情、市场广度、成分股表现和股吧统计情绪，并给出可追溯的数据依据。
+EMO-Agent 是面向光通信、汽车、家用电器、银行的本地行业金融研究与分析 Agent。输入历史区间和研究问题即可生成复盘，继续追问关键交易日、公司表现、股吧讨论或行业差异。Python 负责计算和引用。本地无需密钥运行，DeepSeek 可选，用于排列报告重点。
 
-## 当前阶段
+## 当前入口
 
-跨行业个股评分已完成。情绪方向的 5 日总体增益未达到扩样标准，低、中关注度组保留为待独立验证的线索。光通信保留为主题对照。[跨行业评分报告](docs/results/cross_industry_score_v1.md) · [事前方案与验收标准](docs/cross_industry_pilot.md)
+**Windows 可双击仓库根目录的 `Start EMO-Agent.cmd`。** 首次启动按锁定环境配置依赖，缺少本地 `.env` 时创建空模板。保留启动窗口，浏览器入口为 [本机界面](http://127.0.0.1:8501)。也可在仓库根目录启动。
 
-现有历史分析 Agent 的产品开发以 [金融市场分析智能体开发文档 v1.0](docs/agent_development.md) 为规范。MVP 已实现市场概览、成分股比较、情绪与行情关系、异常候选和研究证据查询。确定性 Python 工具计算数值，DeepSeek 负责调用和解释。进度见 [PROGRESS.md](PROGRESS.md)。
-
-既有短期预测研究作为证据保留。多轮实验未发现稳定的情绪增量，冻结模型在影子检验中未优于训练期上涨比例参照。[个股有限试点](docs/results/company_pilot_v1.md) · [大盘背景和广度](docs/results/context_v1.md) · [影子预测](docs/results/shadow_v1.md)
-
-## 启动 MVP
-
-**Windows 日常使用：双击仓库根目录的 `Start EMO-Agent.cmd`。** 它用 Python 3.13 和 uv 按锁文件准备依赖，然后启动本机页面。若缺少 uv，入口会先安装固定版本。使用期间保留启动窗口；若浏览器没有自动打开，可打开 [本机界面](http://127.0.0.1:8501)，或使用窗口显示的网址。
-
-使用 DeepSeek 对话时，在仓库根目录的 `.env` 中填入 `DEEPSEEK_API_KEY=` 后面的值，保存并刷新页面。首次启动会为缺少 `.env` 的新克隆创建空模板，保留已存在的配置。`.env` 由 Git 忽略，`.env.example` 是可提交的空模板。请在本机编辑密钥。
-
-默认模型为 `deepseek-flash`，可在 `.env` 中设置 `DEEPSEEK_MODEL`。已有进程环境变量优先于 `.env`，界面的密码框可在当前会话临时覆盖密钥。「工具直查」可离线使用全部五项工具。
-
-原来的命令保留给手工安装、排查和其他平台使用。日常双击启动时无需分别执行：
-
-| 命令 | 用途 |
-|---|---|
-| `python -m uv sync --locked` | 安装或同步锁定依赖。依赖齐备时，`uv run --locked` 可直接使用现有环境。 |
-| `python -m uv run --locked emo-agent agent-check` | 在终端单独核对数据哈希、字段与覆盖日期。页面启动时也会核对数据。 |
-| `python -m uv run --locked streamlit run src/emo_agent/app.py` | 在终端手动启动本地界面。 |
-
-变更数据根目录时设置 `EMO_AGENT_DATA_ROOT`，指向包含 `configs/`、`docs/` 和 `data/` 的项目根。终端也可直接提问：
-
-```sh
-python -m uv run --locked emo-agent agent "分析 2025 年一季度光通信板块的行情与股吧情绪"
+```powershell
+python -m uv sync --locked
+python -m uv run --locked streamlit run src/emo_agent/app.py
 ```
 
-对话使用 [DeepSeek 原生 Tool Calls](https://api-docs.deepseek.com/guides/tool_calls/) 和官方 API 地址。问题、最近会话和精简后的工具结果会发给 DeepSeek。原始文件、完整时序和详细结果表保存在本地。界面直接从 Python 输出渲染数值、图表、实际样本范围和来源。MVP 中的密钥和对话只用于当前本地会话，请避免把密钥放进问题文本。
+页面默认使用同一套四行业复盘。自然语言和按行业、日期复盘共用报告执行逻辑。报告依据可展开逐项查看，支持 Markdown 和带结构化证据的 JSON 下载。可选 DeepSeek 设置读取项目 `.env`（`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL`），进程环境优先。联网规划只发送本次问题和可选栏目，行情、研究证据和会话历史保留在本机。
 
-示例问题包括“分析 2025 年第一季度光通信板块的行情、市场广度和股吧情绪”“2025 年上半年有哪些日期情绪偏正面但指数下跌”“历史研究是否支持用股吧情绪预测涨跌”。情绪统计截至 2026-06-30，各行情与广度数据源的实际范围显示在侧边栏。
+```powershell
+python -m uv run --locked emo-agent research "复盘汽车 2025-07-14 至 2025-07-18" --follow-up "那天哪些公司的等权贡献最高？列前3家"
+python -m uv run --locked emo-agent research "比较四行业 2025 年第三季度" --json
+python -m uv run --locked emo-agent research "请预测银行未来 5 日涨跌概率"
+python -m uv run --locked emo-agent research --inventory
+```
 
-下一轮改进按 [Agent 评估与优化方案](docs/agent_evaluation_plan.md) 建立外部验收基准，再比较不同工作流和数据增量。
+CLI 加 `--online` 可使用已经在本机配置的 DeepSeek。指定其他数据根可设置 `EMO_AGENT_DATA_ROOT`，目录须含 `configs/`、`docs/` 及获授权的本地快照。原 `agent`、`agent-tool`、`agent-check` 继续供光通信 MVP 兼容检查使用。
+
+## 口径与覆盖
+
+- 行业横比按共同日期复合历史在池沪深 A 股公司等权日收益。光通信官方指数 931723 独立展示，宽基使用中证全指 000985。等权成分贡献可复算，官方指数的成分贡献缺少历史权重。
+- 四行业共用 2026-06-30 截止日。共同的历史成员行情与股吧观察从 2023-10-31 开始，共 645 个交易日。汽车、家电、银行另外保留 2019–2023 的历史公司面板，已补入 2023 年断档。光通信发布前可查 931723 回算，历史等权公司的数据从发布日开始；中证全指 000985 自 2019 年起连续覆盖至共同截止日。[数据覆盖验收](docs/records/2026-12-03-research-data-coverage.md)
+- CNRDS GUBA 的首次真实可得时间和修订记录未核实。报告中的情绪、注意力和异常用于描述历史。预测入口只核查资格，当前没有可发布的模型预测，报告可返回待验证的因子方案。
+- 统一设计及验收以[设计文档](docs/EMO-Agent_统一行业金融研究Agent_设计文档.md)为准。相关历史结论见[研究证据库](docs/research_evidence_v1.json)和[项目进度](PROGRESS.md)。
 
 ## 安装与验证
 
-需要 Python 3.13、Git 和 uv 0.13.7。Windows/macOS/Linux 均从仓库根目录执行；示例不依赖本机绝对路径。
+项目要求 Python 3.13、Git 和 uv 0.13.7。获得授权的数据按 [data/README.md](data/README.md) 准备。新入口的文件和 SHA-256 在 [行业注册表](configs/industries_v1.json) 中登记。没有本地快照时可用合成测试；研究依据仍可查阅，前提是相应来源随检出可定位。
 
-```sh
-python -m pip install uv==0.13.7
+```powershell
 python -m uv sync --locked
 python -m uv run --locked pytest
-python -m uv run --locked emo-agent --help
+python -m uv run --locked emo-agent audit-data --read-only
+python -m uv run --locked python scripts/verify_unified_research.py --run-id fresh_validation_id
 ```
 
-克隆仓库后，授权成员按 [data/README.md](data/README.md) 准备本地真实数据和交接包，再检查基础输入：
-
-```sh
-python -m uv run --locked emo-agent audit-data
-```
-
-报告默认写入 `outputs/audits/data_audit.json`。任务三、任务六的交接资产按各自元数据另行核验。基础测试可以在没有真实数据时独立运行。
-
-具备本地数据时，运行 `python -m uv run --locked python scripts/verify_agent_mvp.py`。它核验五项工具、越界情绪查询和 Streamlit 离线流程。自动化工具调用测试使用 HTTP 模拟接口。
+验收脚本用独立价格和成员键复算四份样例及共同日期，核对离线页面、追问和开发题自动契约。结果写到新目录 `outputs/<run-id>/`，要求新运行编号。加 `--online` 才会实际调用 DeepSeek。可另用 `scripts/verify_agent_mvp.py` 回归旧光通信工具和页面。
 
 ## 历史研究复现
 

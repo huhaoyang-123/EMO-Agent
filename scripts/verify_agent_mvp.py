@@ -45,7 +45,7 @@ def verify(root):
 
     with (patch.dict("os.environ", {"EMO_AGENT_DATA_ROOT": str(root)}),
           patch("emo_agent.agent.client.deepseek_settings", return_value=("", ""))):
-        app = AppTest.from_file(str(root / "src/emo_agent/app.py"), default_timeout=45).run()
+        app = AppTest.from_file(str(root / "src/emo_agent/legacy_app.py"), default_timeout=45).run()
         assert not app.exception and app.chat_input[0].disabled
         app.radio[0].set_value("工具直查").run()
         assert not app.exception

@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "official": {
+      "path": "data/derived/research_coverage_20260630_v1/index_931723.csv",
+      "sha256": "766dd09c757a4b1500565ede87e4f771537e02f804bd04f2c02e9f8acfb0a788",
+      "fallback": {
+        "path": "data/input/market/index_931723_full.csv",
+        "sha256": "819c4b5048bf7726d864536689ceedf600ab0836a35c6509f12f00765e9b469f"
+      }
+    },
+    "benchmark": {
+      "path": "data/derived/research_coverage_20260630_v1/benchmark_000985.csv",
+      "sha256": "c23f0f423bf8b49504910adb09ca79e11f3f83d4a9b37d9366f5099519bc46c6",
+      "fallback": {
+        "path": "data/input/context/market_index_000985.csv",
+        "sha256": "717ae6ca537a8ff4feede8b4f90fcce776b0993fead5e9b83cb37cb8b16a2f11"
+      }
+    },
+    "members": {
+      "path": "data/input/market/index_931723_members.csv",
+      "sha256": "67f18daa1935958eced86d37bb93b959374434f24d58e488d0e0578c88777de6"
+    },
+    "opt_prices": {
+      "path": "data/input/market/stock_daily.csv",
+      "sha256": "ad4e19731c714783f77747f224373f8e05cbc37267d313e5de0b76bc073c7641"
+    },
+    "calendar": {
+      "path": "data/derived/research_coverage_20260630_v1/calendar.csv",
+      "sha256": "e4f443f5011a72235a975bdd9283f5052eae028d9926baa4f02b028561833678",
+      "fallback": {
+        "path": "data/input/market/trading_calendar.csv",
+        "sha256": "f8625a87dee682ca5441e646e9900805bbb3398f0e34594241f5be8ed34dd907"
+      }
+    },
+    "early_calendar": {
+      "path": "data/derived/heat_early_v1/market/calendar.csv",
+      "sha256": "eee2f9cf91708b8b05adb0af95479c01f4a58c33edf5edc7767cc309bf48e0e3"
+    },
+    "opt_activity": {
+      "path": "data/derived/company_pilot_v1/company_samples.csv",
+      "sha256": "96226d1a205a3c4a5363f89770b46f4f4675a674a8d6d21a96fc017adfe04b22"
+    },
+    "opt_trace": {
+      "path": "data/derived/company_pilot_v1/source_trace.csv",
+      "sha256": "c732aea34af01532a6852cb710f92cb26fbb61f1380cc51d54d032ba8e184498"
+    },
+    "panel": {
+      "path": "data/derived/research_coverage_20260630_v1/company_days.parquet",
+      "sha256": "c194970699ce658f8d6ada504f492f927a39763031f74e53c456e9150b1643ea",
+      "fallback": {
+        "path": "outputs/historical_expansion_20261203_v1/company_days_candidate.parquet",
+        "sha256": "169406631ad003e9434263343849017192aa45ccc5ebe733e9b7b54c1408af76"
+      }
+    },
+    "early_trace": {
+      "path": "outputs/historical_expansion_20261203_v1/early_sentiment_source_trace.parquet",
+      "sha256": "8dfc91c22edaf8a8319e5bdc0bf5898f759d84097a629071b2ed8c8f0831a69e"
+    },
+    "recent_trace": {
+      "path": "outputs/historical_expansion_20261203_v1/recent_sentiment_source_trace.parquet",
+      "sha256": "6aa476320818e137e429737397f53b7ae8911c42175064dc49534296187b8333"
+    },
+    "price_inventory": {
+      "path": "outputs/historical_expansion_20261203_v1/price_workbook_inventory.csv",
+      "sha256": "0a6dea240b4f642e78a4169d1820365ba69ee764f109497cc23f253eed52f6fd"
+    },
+    "coverage_index": {
+      "path": "data/derived/research_coverage_20260630_v1/index_verification.json",
+      "sha256": "ecf07fd8c8edae6dbb9ded8ee5cab59da3d62f73751f283ffde71a1a885948ec"
+    },
+    "coverage_company": {
+      "path": "data/derived/research_coverage_20260630_v1/company_day_verification.json",
+      "sha256": "d0b083d9a19a8103b07dc05454f382e3caf410512807a9a450f75ed453e54308"
+    },
+    "coverage_guba_2023": {
+      "path": "data/derived/research_coverage_20260630_v1/guba_2023_trace.parquet",
+      "sha256": "726d026c0f4efc349872d664a11cb4c553dec40e93b2ce09e6abd464292b3dd4"
+    },
+    "coverage_security_directory": {
+      "path": "data/raw/cross_industry_v1/security_basic.csv",
+      "sha256": "d60dd035280fcf8694df879582e227490e0f7d59662cc2630954e8956e87a90c"
+    }
+  },
+  "industries": [
+    {
+      "id": "optical",
+      "name": "光通信",
+      "aliases": [
+        "光通信",
+        "931723"
+      ],
+      "adapter": "csi",
+      "universe_code": "931723",
+      "official_index": "931723",
+      "member_windows": [
+        [
+          "2023-10-31",
+          "2026-06-30"
+        ]
+      ],
+      "benchmark": "000985",
+      "sources": [
+        "calendar",
+        "early_calendar",
+        "benchmark",
+        "members",
+        "opt_prices",
+        "opt_activity",
+        "opt_trace",
+        "official",
+        "coverage_index"
+      ]
+    },
+    {
+      "id": "auto",
+      "name": "汽车",
+      "aliases": [
+        "汽车",
+        "280000"
+      ],
+      "adapter": "sw",
+      "universe_code": "280000",
+      "official_index": null,
+      "member_windows": [
+        [
+          "2019-01-02",
+          "2026-06-30"
+        ]
+      ],
+      "benchmark": "000985",
+      "sources": [
+        "calendar",
+        "early_calendar",
+        "benchmark",
+        "panel",
+        "early_trace",
+        "recent_trace",
+        "price_inventory",
+        "coverage_index",
+        "coverage_company",
+        "coverage_guba_2023",
+        "coverage_security_directory"
+      ]
+    },
+    {
+      "id": "appliance",
+      "name": "家用电器",
+      "aliases": [
+        "家用电器",
+        "家电",
+        "330000"
+      ],
+      "adapter": "sw",
+      "universe_code": "330000",
+      "official_index": null,
+      "member_windows": [
+        [
+          "2019-01-02",
+          "2026-06-30"
+        ]
+      ],
+      "benchmark": "000985",
+      "sources": [
+        "calendar",
+        "early_calendar",
+        "benchmark",
+        "panel",
+        "early_trace",
+        "recent_trace",
+        "price_inventory",
+        "coverage_index",
+        "coverage_company",
+        "coverage_guba_2023",
+        "coverage_security_directory"
+      ]
+    },
+    {
+      "id": "bank",
+      "name": "银行",
+      "aliases": [
+        "银行",
+        "480000"
+      ],
+      "adapter": "sw",
+      "universe_code": "480000",
+      "official_index": null,
+      "member_windows": [
+        [
+          "2019-01-02",
+          "2026-06-30"
+        ]
+      ],
+      "benchmark": "000985",
+      "sources": [
+        "calendar",
+        "early_calendar",
+        "benchmark",
+        "panel",
+        "early_trace",
+        "recent_trace",
+        "price_inventory",
+        "coverage_index",
+        "coverage_company",
+        "coverage_guba_2023",
+        "coverage_security_directory"
+      ]
+    }
+  ],
+  "analysis_through": "2026-06-30"
+}
