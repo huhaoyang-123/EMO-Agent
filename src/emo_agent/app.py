@@ -1,247 +1,187 @@
-"""Local Streamlit interface for the 931723 analysis Agent."""
+"""Unified local Streamlit entry point for historical industry research."""
 import json
 import os
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
 from emo_agent.agent.client import create_client, deepseek_settings
-from emo_agent.agent.orchestrator import MAX_QUESTION_CHARS, ask
-from emo_agent.agent.registry import ToolRegistry
-from emo_agent.agent.schemas import TOOLS
-from emo_agent.analysis.loader import DataError, config_at, load_analysis_data
-from emo_agent.audit import audit_project
+from emo_agent.agent.orchestrator import MAX_QUESTION_CHARS
+from emo_agent.analysis.loader import DataError, config_at, read_json
+from emo_agent.audit import safe_path
+from emo_agent.research.data import REGISTRY_PATH, IndustryStore
+from emo_agent.research.report import TITLES
+from emo_agent.research.tools import ResearchTools
+from emo_agent.research.workflow import FULL, Request, answer, build_report
 
-TITLES = {
-    "get_market_overview": "市场概览",
-    "compare_constituents": "成分股比较",
-    "analyze_sentiment_market_relation": "情绪与行情",
-    "detect_anomalies": "异常候选",
-    "get_research_evidence": "研究证据",
-}
-SOURCE_NAMES = {
-    "index_prices": "光通信指数行情", "sentiment": "股吧统计情绪",
-    "market_prices": "中证全指行情", "context_daily": "成分股广度表",
-    "company_daily": "公司分析面板",
-}
 EXAMPLES = (
-    "分析 2025 年第一季度光通信板块的行情、市场广度和股吧情绪。",
-    "2025 年上半年哪些历史成分股的讨论热度上升最明显？列出前五名。",
-    "2025 年上半年哪些交易日情绪偏正面，但指数下跌？",
-    "此前的实验是否支持用股吧情绪预测指数涨跌？",
+    "复盘光通信 2025-07-14 至 2025-07-18",
+    "比较汽车、家用电器、银行和光通信 2025 年第三季度",
+    "银行 2021 年 7 月的股吧讨论和情绪",
+    "历史实验是否支持用股吧情绪预测涨跌？",
 )
-PARAM_LABELS = {"metric": "指标", "direction": "排序方向", "top_n": "展示公司数",
-                "return_window": "收益窗口（交易日）", "lookback": "历史观测窗口",
-                "threshold": "Z 分数阈值", "topic": "研究主题"}
-GITHUB = "https://github.com/huhaoyang-123/EMO-Agent/blob/main/"
 
 
-@st.cache_resource(show_spinner="正在核对本地数据与元数据…")
-def _load(root, version):
-    if not audit_project(root)["ok"]:
-        raise DataError("基础输入缺失或审计失败，请按 data/README.md 检查。")
-    return load_analysis_data(root)
-
-
-def _version(root, config):
-    # Hashing occurs in the loader. File timestamps invalidate the cached snapshots.
-    selected = {root / value for value in config["datasets"].values()}
-    selected.update({path.parent / "metadata.json" for path in selected if "derived" in path.parts})
-    selected.update(root / value for value in (
-        "configs/agent_v1.json", "docs/data_manifest.json",
-        "data/input/context/member_stock_returns.csv",
-    ))
-    selected.update(root / item["path"] for item in
-                    json.loads((root / "docs/data_manifest.json").read_text(encoding="utf-8-sig"))["files"])
+def _versions(root):
+    config_path = root / REGISTRY_PATH
+    config = read_json(config_path)
+    entries = list(config["sources"].values())
+    snapshots = entries + [item["fallback"] for item in entries if "fallback" in item]
+    paths = [config_path, *(safe_path(root, item["path"]) for item in snapshots)]
     return tuple((str(path), path.stat().st_mtime_ns, path.stat().st_size) if path.is_file()
-                 else (str(path), None, None) for path in sorted(selected))
+                 else (str(path), None, None) for path in paths)
 
 
-def _percent(value):
-    return "暂无数据" if value is None else f"{value:.2%}"
-
-
-def _date_span(span):
-    return "暂无数据" if span is None else " 至 ".join(span)
-
-
-def _table(rows, **kwargs):
-    if rows:
-        frame = pd.DataFrame(rows)
-        if "date" in frame:
-            frame.date = frame.date.str[:10]
-        st.dataframe(frame, width="stretch", hide_index=True, **kwargs)
-
-
-def _overview(result):
-    columns = st.columns(3)
-    columns[0].metric("区间指数收益", _percent(result["index_metrics"]["period_return"]))
-    columns[1].metric("日均成分股上涨比例", _percent(result["breadth_metrics"]["mean_breadth_up"]))
-    net = (result["sentiment_metrics"] or {}).get("net_sentiment")
-    columns[2].metric("平均净情绪", _percent(net))
-    index = result["index_metrics"]
-    heat = (result["sentiment_metrics"] or {}).get("post_heat_20")
-    st.caption(f"最新二十日波动率 {_percent(index['volatility_20_latest'])} ｜ "
-               f"日均相对成交额 {_percent(index['mean_amount_relative_20'])} ｜ "
-               f"平均讨论热度 {'暂无数据' if heat is None else f'{heat:.3f}'}")
-    st.caption(f"指数 {_date_span(result['actual_period'])} · {result['observations']} 个交易日 ｜ "
-               f"股吧 {_date_span(result['sentiment_period'])} · {result['sentiment_observations']} 个交易日 ｜ "
-               f"广度 {result['breadth_observations']} 个交易日")
-    if rows := result["series"]:
-        frame = pd.DataFrame(rows)
-        frame.date = pd.to_datetime(frame.date)
-        st.line_chart(frame, x="date", y="close", x_label="日期", y_label="指数收盘点位")
-        if "net_sentiment" in frame and frame.net_sentiment.notna().any():
-            st.line_chart(frame, x="date", y="net_sentiment", x_label="日期", y_label="净情绪（小数）")
-
-
-def _show(result, widget_key="direct"):
-    name = result["tool"]
-    st.markdown(f"**{TITLES.get(name, '分析结果')}**")
-    if error := result.get("error"):
-        st.warning(error)
+def _chart(result):
+    daily = result.get("daily")
+    if result["tool"] not in {"market_review", "market_structure", "investor_activity"} or not daily:
         return
-    if name == "get_market_overview":
-        _overview(result)
-    elif name == "compare_constituents":
-        st.caption(f"{_date_span(result['actual_period'])} · 共 {result['observations']} 个有效公司日")
-        _table(result["results"], column_config={
-            "code": st.column_config.TextColumn("证券代码"),
-            "valid_days": st.column_config.NumberColumn("有效天数"),
-            "coverage": st.column_config.NumberColumn("有效覆盖", format="percent"),
-            "mean": st.column_config.NumberColumn("均值"),
-            "median": st.column_config.NumberColumn("中位数"),
-            "mean_slot_coverage": st.column_config.NumberColumn("平均时段覆盖", format="percent"),
-        })
-    elif name == "analyze_sentiment_market_relation":
-        columns = st.columns(3)
-        corr = result["pearson_correlation"]
-        columns[0].metric("Pearson 相关", "暂无数据" if corr is None else f"{corr:.3f}")
-        columns[1].metric("背离日", result["divergence_days"])
-        columns[2].metric("有效观测", result["n"])
-        selected = st.radio("背离方向", ["全部", "正情绪、收益为负", "负情绪、收益为正"],
-                            horizontal=True, key=f"divergence_{widget_key}")
-        rows = result["divergence_records"]
-        if selected != "全部":
-            sign = 1 if selected == "正情绪、收益为负" else -1
-            rows = [row for row in rows if sign * row["net_sentiment"] > 0]
-        _table(rows)
-    elif name == "detect_anomalies":
-        st.metric("异常候选", result["count"])
-        _table(result["results"])
-    elif name == "get_research_evidence":
-        for item in result["results"]:
-            st.markdown(f"**{item['title']}** · {item['finding']} {item['limit']} [来源]({GITHUB}{item['source']})")
-    for warning in result.get("warnings", []):
-        st.info(warning)
-    with st.expander("本次分析的数据依据"):
-        st.json({k: v for k, v in result.items() if k not in ("series", "divergence_records", "results")})
+    frame = pd.DataFrame(daily)
+    columns = {
+        "market_review": {"return_1": "沪深成员日等权", "official_return": "光通信官方指数 931723",
+                          "benchmark_return": "宽基中证全指 000985"},
+        "market_structure": {"breadth_up": "上涨比例", "breadth_down": "下跌比例", "breadth_flat": "平盘比例"},
+        "investor_activity": {"net_sentiment": "净情绪", "activity_coverage": "股吧公司覆盖"},
+    }[result["tool"]]
+    series = []
+    for column, label in columns.items():
+        values = frame[column].astype(float)
+        if values.notna().any():
+            series.append(pd.DataFrame({"date": pd.to_datetime(frame.date), "value": values, "series": label,
+                                        "segment": values.isna().cumsum()}).dropna(subset=["value"]))
+    if not series:
+        return
+    chart = alt.Chart(pd.concat(series)).mark_line(point=True).encode(
+        x=alt.X("date:T", title="交易日"), y=alt.Y("value:Q", title="日值", axis=alt.Axis(format="%")),
+        color=alt.Color("series:N", title="口径"), detail="segment:N",
+        tooltip=[alt.Tooltip("date:T", title="日期", format="%Y-%m-%d"), alt.Tooltip("series:N", title="口径"),
+                 alt.Tooltip("value:Q", title="数值", format=".2%")],
+    )
+    st.altair_chart(chart, width="stretch")
 
 
-def _direct(registry, availability):
-    labels = {title: name for name, title in TITLES.items()}
-    name = labels[st.selectbox("分析工具", labels)]
-    properties = next(item["function"]["parameters"]["properties"] for item in TOOLS
-                      if item["function"]["name"] == name)
-    with st.form(key="direct_" + name):
-        params = {}
-        if "start_date" in properties:
-            dates = st.columns(2)
-            params["start_date"] = dates[0].date_input("开始日期", value=pd.Timestamp("2025-01-01")).isoformat()
-            params["end_date"] = dates[1].date_input("结束日期", value=pd.Timestamp("2025-03-31")).isoformat()
-            st.caption(f"股吧统计截至 {availability['sentiment']['max_date']}。")
-        for key, rule in properties.items():
-            if key in params:
-                continue
-            default = rule.get("default")
-            if "enum" in rule:
-                options = rule["enum"]
-                params[key] = st.selectbox(PARAM_LABELS[key], options, index=options.index(default) if default in options else 0)
-            elif rule["type"] == "boolean":
-                params[key] = st.checkbox("同时查看股吧情绪", default)
-            else:
-                params[key] = st.number_input(PARAM_LABELS[key], min_value=rule["minimum"], max_value=rule["maximum"], value=default)
-        if st.form_submit_button("运行分析", type="primary"):
-            try:
-                st.session_state.direct_result = registry.execute(name, json.dumps(params))
-            except ValueError as exc:
-                st.session_state.direct_result = {"tool": name, "error": str(exc)}
-    previous = st.session_state.get("direct_result")
-    if previous and previous["tool"] == name:
-        _show(previous)
-
-
-def _chat(registry, config, root):
-    configured_key, configured_model = deepseek_settings(root)
-    with st.sidebar:
-        key = st.text_input("DeepSeek API 密钥", type="password",
-                            help="项目根目录的 .env 已配置时可留空。此处仅作本次会话的临时覆盖。")
-        model = st.text_input("DeepSeek 模型", value=configured_model or config["model"])
-        effective_key = key.strip() or configured_key
-        configured = bool(effective_key)
-        st.caption("接口已配置，连接将在提问时验证" if configured else "接口未配置，可使用工具直查")
-        st.caption("对话模式会将问题、最近会话及精简的工具结果发送给 DeepSeek。")
-    if configured:
-        if example := st.selectbox("示例问题", EXAMPLES, index=None, placeholder="选择一个问题"):
-            use_example = st.button("运行示例")
-        else:
-            use_example = False
-    else:
-        example, use_example = None, False
-        st.info("使用 DeepSeek 对话前，请在项目根目录的 .env 中填好密钥并刷新本页。"
-                "五项分析工具可在「工具直查」中直接运行。")
-    history = st.session_state.setdefault("chat", [])
-    shown = 0
-    for entry in history:
-        with st.chat_message(entry["role"]):
-            st.text(entry["content"])
-            for result in entry.get("results", []):
-                _show(result, f"chat_{shown}")
-                shown += 1
-    typed = st.chat_input("输入历史分析问题", disabled=not configured, max_chars=MAX_QUESTION_CHARS)
-    question = typed or (example if use_example else None)
-    if question:
-        with st.chat_message("user"):
-            st.text(question)
-        with st.chat_message("assistant"):
-            with st.spinner("正在调用分析工具…"):
-                with create_client(config, api_key=effective_key) as client:
-                    answer = ask(question, registry, client, config, model=model.strip(), history=history)
-            st.text(answer.text)
-            for result in answer.results:
-                _show(result, f"chat_{shown}")
-                shown += 1
-        history.extend([{"role": "user", "content": question},
-                        {"role": "assistant", "content": answer.text, "results": answer.results}])
-        del history[:-20]
+def _report(report, index):
+    st.markdown(report["markdown"])
+    if not report.get("evidence"):
+        return
+    for entry in report["evidence"]:
+        result = entry["result"]
+        local_label = result.get("industry")
+        with st.expander(f"{entry['id']} · {TITLES[result['tool']]}" + (f" · {local_label}" if local_label else "")):
+            _chart(result)
+            if result.get("company_daily"):
+                st.dataframe(result["company_daily"], width="stretch", hide_index=True)
+            st.json(entry, expanded=False)
+    md, evidence = st.columns(2)
+    report_id = report["report_id"]
+    md.download_button("下载复盘 Markdown", report["markdown"], file_name=report_id + ".md",
+                       mime="text/markdown", key=f"md_{index}")
+    evidence.download_button("下载复盘与证据 JSON", json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2),
+                             file_name=report_id + ".json", mime="application/json", key=f"json_{index}")
 
 
 def main():
-    st.set_page_config(page_title="EMO-Agent · 光通信分析", page_icon="📈", layout="wide")
-    st.title("光通信板块市场与情绪分析")
-    st.caption("中证光通信主题指数 931723 · 历史行情、成分股广度与股吧统计")
+    st.set_page_config(page_title="EMO-Agent 行业历史复盘", page_icon="📈", layout="wide")
+    st.title("EMO-Agent 行业历史复盘")
+    st.caption("光通信、汽车、家用电器、银行")
     root = Path(os.getenv("EMO_AGENT_DATA_ROOT", str(Path.cwd()))).resolve()
     try:
+        version = _versions(root)
+        if st.session_state.get("industry_version") != version:
+            st.session_state.research_tools = ResearchTools(IndustryStore(root))
+            st.session_state.industry_version = version
+            st.session_state.pop("research_context", None)
+        research = st.session_state.research_tools
         config = config_at(root)
-        data = _load(root, _version(root, config))
-    except (DataError, KeyError, OSError, ValueError) as exc:
-        with st.sidebar:
-            st.error("数据审计失败")
-        st.error(str(exc) if isinstance(exc, DataError) else "数据或元数据不可用，请检查项目根目录和数据准备说明。")
+    except (DataError, OSError, ValueError, TypeError, KeyError):
+        st.error("无法读取行业注册表或 Agent 配置，请检查仓库数据根目录。")
         return
+    history = st.session_state.setdefault("reports", [])
+    context = st.session_state.get("research_context", {})
+    labels = {key: spec.name for key, spec in research.store.industries.items()}
+    configured_key, configured_model = deepseek_settings(root)
     with st.sidebar:
-        st.header("数据状态")
-        st.success("输入审计与派生文件校验通过")
-        for name, title in SOURCE_NAMES.items():
-            info = data.availability[name]
-            st.caption(f"{title} · {info['min_date']} 至 {info['max_date']}")
-    registry = ToolRegistry(data, root)
-    mode = st.radio("分析方式", ["DeepSeek 对话", "工具直查"], horizontal=True)
-    if mode == "DeepSeek 对话":
-        _chat(registry, config, root)
-    else:
-        _direct(registry, data.availability)
+        st.header("本地研究")
+        use_model = st.checkbox("使用 DeepSeek 排列报告重点", value=False)
+        if use_model:
+            key = st.text_input("DeepSeek API 密钥", type="password", help="留空时使用本项目环境配置。")
+            model = st.text_input("DeepSeek 模型", value=configured_model or config["model"])
+            effective_key = key.strip() or configured_key
+            st.caption("联网规划只发送本次问题和可选栏目。计算、证据和历史留在本机。")
+            if not effective_key:
+                st.info("密钥未配置，将在本地生成报告。")
+        else:
+            effective_key, model = "", None
+        if st.button("查看数据覆盖"):
+            try:
+                st.session_state.inventory = research.store.inventory()
+            except (ValueError, OSError):
+                st.warning("无法完整核对本地行业快照。")
+        for item in st.session_state.get("inventory", []):
+            with st.expander(item["name"]):
+                st.write(f"公司日 {item['company_rows']:,}，官方指数 {item['official_index_days']:,} 日，"
+                         f"宽基 {item['benchmark_days']:,} 日")
+                for first, last in item["company_windows"]:
+                    st.caption(f"登记区间 {first} 至 {last}")
+                for warning in item["warnings"]:
+                    st.info(warning)
+        if st.button("清空本次会话"):
+            history.clear()
+            st.session_state.pop("research_context", None)
+            st.rerun()
+
+    with st.expander("按行业和日期复盘"):
+        with st.form("review_scope"):
+            chosen = st.multiselect("行业", list(labels), format_func=labels.__getitem__,
+                                    default=context.get("industries") or ["optical"])
+            first_col, last_col = st.columns(2)
+            first = first_col.date_input("开始日期", value=pd.Timestamp(context.get("start_date") or "2025-07-14"))
+            last = last_col.date_input("结束日期", value=pd.Timestamp(context.get("end_date") or "2025-07-18"))
+            include = st.checkbox("包含股吧讨论和情绪", value=True)
+            submitted = st.form_submit_button("生成历史复盘", type="primary")
+
+    examples = st.selectbox("示例问题", EXAMPLES, index=None, placeholder="选择一条示例")
+    use_example = st.button("运行示例", disabled=examples is None)
+    for index, entry in enumerate(history):
+        with st.chat_message("user"):
+            st.text(entry["question"])
+        with st.chat_message("assistant"):
+            _report(entry["report"], index)
+    typed = st.chat_input("输入历史复盘、横向比较或追问", max_chars=MAX_QUESTION_CHARS)
+    question = typed or (examples if use_example else None)
+    if not (question or submitted):
+        return
+    if submitted:
+        question = "、".join(labels[key] for key in chosen) + f" {first} 至 {last}"
+    with st.chat_message("user"):
+        st.text(question)
+    with st.chat_message("assistant"):
+        with st.spinner("正在核对数据并生成报告…"):
+            if submitted:
+                if not chosen:
+                    report = {"markdown": "请至少选择一个行业。", "context": context}
+                else:
+                    sections = FULL if include else tuple(key for key in FULL if key != "investor_activity")
+                    if len(chosen) > 1:
+                        sections = ("compare_industries", *sections)
+                    try:
+                        report = build_report(research, Request(tuple(chosen), str(first), str(last), sections),
+                                              context=context)
+                    except ValueError as exc:
+                        report = {"markdown": str(exc), "context": context}
+            elif effective_key:
+                with create_client(config, api_key=effective_key) as client:
+                    report = answer(question, research, context=context, client=client, config=config, model=model.strip())
+            else:
+                report = answer(question, research, context=context)
+            if report.get("planner") == "local_fallback":
+                st.caption("联网规划未完成，已在本地生成报告。")
+        _report(report, len(history))
+        history.append({"question": question, "report": report})
+        del history[:-8]
+        st.session_state.research_context = report["context"]
 
 
 if __name__ == "__main__":

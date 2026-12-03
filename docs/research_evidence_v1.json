@@ -1,0 +1,927 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": "index_baseline",
+      "topic": "prediction",
+      "title": "指数逻辑回归基线",
+      "scope": {
+        "industries": [
+          "optical"
+        ],
+        "period": [
+          "2026-01-05",
+          "2026-06-30"
+        ]
+      },
+      "method": "固定逻辑回归，2025 年验证并以截至年末已成熟标签重训。",
+      "findings": [
+        "2026 年上半年，加入情绪后下一交易日准确率增加 0.86 个百分点，未来第 5 个交易日准确率持平。2025 验证期的概率误差未改善。"
+      ],
+      "metrics": [
+        {
+          "comparison": "行情＋情绪模型",
+          "horizon": 1,
+          "value": 0.248337,
+          "interval": null,
+          "unit": "Brier",
+          "sample": {
+            "market_days": 116
+          }
+        },
+        {
+          "comparison": "行情＋情绪模型",
+          "horizon": 5,
+          "value": 0.222614,
+          "interval": null,
+          "unit": "Brier",
+          "sample": {
+            "market_days": 116
+          }
+        },
+        {
+          "comparison": "行情＋情绪准确率相对行情模型",
+          "horizon": 1,
+          "value": 0.86,
+          "interval": [
+            -6.9,
+            8.62
+          ],
+          "unit": "百分点",
+          "sample": {
+            "market_days": 116
+          }
+        }
+      ],
+      "limits": [
+        "描述性区间跨零，5 日模型明显偏向预测上涨。",
+        "股吧统计的首次真实可得时间及历史修订未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/baseline_v1.md"
+        }
+      ]
+    },
+    {
+      "id": "sentiment_stability",
+      "topic": "prediction",
+      "title": "跨季度稳定性和变量选择",
+      "scope": {
+        "industries": [
+          "optical"
+        ],
+        "period": [
+          "2025-01-01",
+          "2025-12-31"
+        ]
+      },
+      "method": "四季度向前复验，1 日 239、5 日 223 个评价日。另做 2026 年上半年历史回顾。",
+      "findings": [
+        "2025 年未观察到股吧情绪带来稳定的概率误差改善。变量选择与浅层树对照也未形成稳定增益。"
+      ],
+      "metrics": [],
+      "limits": [
+        "探索样本和季度数量有限。",
+        "股吧统计的首次真实可得时间及历史修订未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/stability_v1.md"
+        },
+        {
+          "path": "docs/results/features_v1.md"
+        }
+      ]
+    },
+    {
+      "id": "company_pilot",
+      "topic": "prediction",
+      "title": "个股有限试点",
+      "scope": {
+        "industries": [
+          "optical"
+        ],
+        "period": [
+          "2025-01-01",
+          "2026-06-30"
+        ]
+      },
+      "method": "公司截距加共享斜率的六折逻辑回归，2025 年主评价，2026 上半年作诊断。",
+      "findings": [
+        "在控住行情和讨论活跃度后，情绪方向在两个期限上均未达到预设继续门槛。"
+      ],
+      "metrics": [],
+      "limits": [
+        "共享逻辑回归和当前情绪字段的限制，不能外推为所有公司情绪均无价值。",
+        "股吧统计的首次真实可得时间及历史修订未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/company_pilot_v1.md"
+        }
+      ]
+    },
+    {
+      "id": "market_context",
+      "topic": "prediction",
+      "title": "大盘背景与广度",
+      "scope": {
+        "industries": [
+          "optical"
+        ],
+        "period": [
+          "2025-01-01",
+          "2026-06-30"
+        ]
+      },
+      "method": "2025 年四季前推，M/G/B/S 对照，2026 上半年只作回顾。",
+      "findings": [
+        "大盘背景和情绪未显示稳定增量。广度在 5 日预测中有弱迹象，2025 年的 Brier 改善约 0.0009。"
+      ],
+      "metrics": [
+        {
+          "comparison": "广度加入后的 Brier 变化（负数为改善）",
+          "horizon": 5,
+          "value": -0.0009,
+          "interval": [
+            -0.0028,
+            0.0009
+          ],
+          "unit": "Brier 差",
+          "sample": null
+        }
+      ],
+      "limits": [
+        "描述性区间包含零，2026 年上半年回顾方向相反。",
+        "股吧统计的首次真实可得时间及历史修订未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/context_v1.md"
+        }
+      ]
+    },
+    {
+      "id": "shadow_test",
+      "topic": "prediction",
+      "title": "冻结模型的历史影子检验",
+      "scope": {
+        "industries": [
+          "optical"
+        ],
+        "period": [
+          "2026-07-01",
+          "2026-10-09"
+        ]
+      },
+      "method": "以 2026-06-30 截止冻结，11 月统一批量生成，包含 67 个评价日。",
+      "findings": [
+        "2026-07-01 至 2026-10-09 共 67 个评价日期。各冻结模型的 Brier 均差于训练期上涨比例参照。"
+      ],
+      "metrics": [
+        {
+          "comparison": "训练期上涨比例参照",
+          "horizon": 1,
+          "value": 0.2527,
+          "interval": null,
+          "unit": "Brier",
+          "sample": {
+            "market_days": 67
+          }
+        },
+        {
+          "comparison": "训练期上涨比例参照",
+          "horizon": 5,
+          "value": 0.2669,
+          "interval": null,
+          "unit": "Brier",
+          "sample": {
+            "market_days": 67
+          }
+        }
+      ],
+      "limits": [
+        "批量历史回顾，仅评价该窗口，不能等同实时预测或可执行策略收益。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/shadow_v1.md"
+        }
+      ]
+    },
+    {
+      "id": "data_limitations",
+      "topic": "limitations",
+      "title": "股吧统计数据的解释边界",
+      "scope": {
+        "industries": [
+          "optical"
+        ],
+        "period": null
+      },
+      "method": "原研究报告所载固定评价方案。",
+      "findings": [
+        "情绪统计截至 2026-06-30。统计时段用于对齐，真实发布时间和修订历史仍未核实。"
+      ],
+      "metrics": [],
+      "limits": [
+        "帖子数不是独立投资者人数，数据也没有评论正文；同期共变不能支持因果或未来预测。"
+      ],
+      "sources": [
+        {
+          "path": "docs/data_dictionary.md"
+        }
+      ]
+    },
+    {
+      "id": "cross_score",
+      "topic": "attention",
+      "title": "近期三行业前推评分",
+      "scope": {
+        "industries": [
+          "optical",
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ]
+      },
+      "method": "六折逐季前推、逻辑回归。三行业行业等权，与光通信独立对照分别报告。",
+      "findings": [
+        "在行情、规模与覆盖之外加入讨论热度，三行业小幅改善。继续加入情绪后总体区间跨零，低中关注度仅保留复验线索。"
+      ],
+      "metrics": [
+        {
+          "comparison": "B 对 A",
+          "horizon": 5,
+          "value": 0.00021607,
+          "interval": [
+            0.00010111,
+            0.00032411
+          ],
+          "unit": "Brier 差",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "C 对 B",
+          "horizon": 5,
+          "value": 7.12e-06,
+          "interval": [
+            -3.73e-06,
+            1.797e-05
+          ],
+          "unit": "Brier 差",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        }
+      ],
+      "limits": [
+        "跨版本成交额/规模口径存在差异，非独立最终样本。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/cross_industry_score_v1.md"
+        }
+      ]
+    },
+    {
+      "id": "state20",
+      "topic": "direction",
+      "title": "股吧状态与 20 日相对收益",
+      "scope": {
+        "industries": [
+          "optical",
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ]
+      },
+      "method": "固定六格与 K-means；同行同日及历史相对收益分位配对。",
+      "findings": [
+        "方向对照区间跨零。固定六格和聚类均未达到进入独立验证门槛。"
+      ],
+      "metrics": [
+        {
+          "comparison": "个股升温偏多减偏空",
+          "horizon": 20,
+          "value": -0.16,
+          "interval": [
+            -0.79,
+            0.44
+          ],
+          "unit": "相对收益差（百分点）",
+          "sample": null
+        },
+        {
+          "comparison": "行业升温偏多减偏空",
+          "horizon": 20,
+          "value": 2.22,
+          "interval": [
+            -0.83,
+            4.75
+          ],
+          "unit": "相对收益差（百分点）",
+          "sample": null
+        }
+      ],
+      "limits": [
+        "连续事件和未来窗口存在重叠。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/records/2026-11-29-sentiment-state-20d.md"
+        }
+      ]
+    },
+    {
+      "id": "state_paths",
+      "topic": "attention",
+      "title": "股吧状态切换后的历史价格路径",
+      "scope": {
+        "industries": [
+          "optical",
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ]
+      },
+      "method": "状态首次进入后匹配行情路径，以相对同行/宽基收益作描述。",
+      "findings": [
+        "最初个股升温组 1–5 日弱于持续非升温组；严格匹配前期走势后区间跨零。净情绪方向与行业路径未达阈值。"
+      ],
+      "metrics": [
+        {
+          "comparison": "升温与持续非升温，原匹配",
+          "horizon": 5,
+          "value": -0.32,
+          "interval": [
+            -0.631,
+            -0.025
+          ],
+          "unit": "相对收益差（百分点）",
+          "sample": null
+        }
+      ],
+      "limits": [
+        "事后敏感性检查与原差应一起解释。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/records/2026-11-29-sentiment-path-results.md"
+        }
+      ]
+    },
+    {
+      "id": "heat_controls",
+      "topic": "attention",
+      "title": "控制行情和成交后的升温诊断",
+      "scope": {
+        "industries": [
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ]
+      },
+      "method": "同一可配对公司日逐层控制近期价格与成交。",
+      "findings": [
+        "原差值能复算，但严格可配对样本上差值反转并跨零。加升温未改善样本外 MSE。"
+      ],
+      "metrics": [
+        {
+          "comparison": "原匹配",
+          "horizon": 5,
+          "value": -0.321,
+          "interval": [
+            -0.63,
+            -0.035
+          ],
+          "unit": "百分点",
+          "sample": {
+            "company_days": 36257
+          }
+        },
+        {
+          "comparison": "严格可匹配且含成交控制",
+          "horizon": 5,
+          "value": 0.188,
+          "interval": [
+            -0.253,
+            0.625
+          ],
+          "unit": "百分点",
+          "sample": {
+            "company_days": 11770
+          }
+        }
+      ],
+      "limits": [
+        "旧结果对可比较样本选择敏感。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/records/2026-11-29-heat-increment-results.md"
+        }
+      ]
+    },
+    {
+      "id": "early_corrected",
+      "topic": "attention",
+      "title": "早期升温复验与截止修正",
+      "scope": {
+        "industries": [
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2020-01-01",
+          "2022-12-31"
+        ]
+      },
+      "method": "早期时段按首次 16:00 重新归属，再按原冻结规则评分。",
+      "findings": [
+        "修正复跑没有重现稳定弱势。旧聚合曾混用源日期和对齐日期，采用修正版。"
+      ],
+      "metrics": [
+        {
+          "comparison": "修正后原口径",
+          "horizon": 5,
+          "value": -0.085,
+          "interval": [
+            -0.276,
+            0.094
+          ],
+          "unit": "百分点",
+          "sample": null
+        },
+        {
+          "comparison": "修正后完全控制",
+          "horizon": 5,
+          "value": 0.014,
+          "interval": [
+            -0.305,
+            0.256
+          ],
+          "unit": "百分点",
+          "sample": null
+        }
+      ],
+      "limits": [
+        "早期停牌状态和数据可得性未完整验证。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/records/2026-11-29-sentiment-synchrony-results.md",
+          "git_ref": "fe65aa49e7bf725bc3d8a55194f33b9a58aff09b"
+        },
+        {
+          "path": "outputs/heat_early_v1_cutoff_fixed"
+        }
+      ]
+    },
+    {
+      "id": "synchrony",
+      "topic": "direction",
+      "title": "股吧情绪同向与历史调查",
+      "scope": {
+        "industries": [
+          "optical",
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": null
+      },
+      "method": "先冻结事件册，再核验去头部和同期对照。",
+      "findings": [
+        "三行业 3,251 个有效行业日仅两次银行偏空状态进入。剔除头部后两例均低于门槛，无合格价格对照。"
+      ],
+      "metrics": [],
+      "limits": [
+        "两例窗口重叠，不能判断价格效应。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/records/2026-11-29-sentiment-synchrony-results.md",
+          "git_ref": "fe65aa49e7bf725bc3d8a55194f33b9a58aff09b"
+        },
+        {
+          "path": "outputs/sentiment_synchrony_v1_cutoff_fixed/events.csv"
+        }
+      ]
+    },
+    {
+      "id": "expansion",
+      "topic": "prediction",
+      "title": "历史扩样",
+      "scope": {
+        "industries": [
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ]
+      },
+      "method": "同一近期评价样本上比较加入 2019–2022 与仅完整近期。",
+      "findings": [
+        "合并全特征模型的 Brier 两个期限均下降，逐年去掉任一早期年仍改善。合并面板有 567,974 公司日。"
+      ],
+      "metrics": [
+        {
+          "comparison": "全历史 C 对近期 C",
+          "horizon": 1,
+          "value": 0.29,
+          "interval": null,
+          "unit": "相对 Brier 改善（约，%）",
+          "sample": {
+            "company_days": 144908,
+            "market_days": 353,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "全历史 C 对近期 C",
+          "horizon": 5,
+          "value": 0.66,
+          "interval": null,
+          "unit": "相对 Brier 改善（约，%）",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "全历史 C 对近期 C",
+          "horizon": 5,
+          "value": 0.001658,
+          "interval": [
+            0.000944,
+            0.002386
+          ],
+          "unit": "Brier 差",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        }
+      ],
+      "limits": [
+        "无法单独识别更长历史和样本量的作用。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/unified_agent_research_summary.md"
+        },
+        {
+          "path": "outputs/historical_expansion_20261203_v1/four_stage_report.md"
+        }
+      ]
+    },
+    {
+      "id": "training_structure",
+      "topic": "structure",
+      "title": "跨行业训练结构",
+      "scope": {
+        "industries": [
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ]
+      },
+      "method": "完全合并、部分汇聚与分行业，同窗口同样本配对。",
+      "findings": [
+        "全历史 1 日分别训练点估计最优，5 日合并点估计最优。主要结构差异区间跨零。"
+      ],
+      "metrics": [
+        {
+          "comparison": "分别训练对合并 C",
+          "horizon": 1,
+          "value": 0.000194,
+          "interval": [
+            -0.000176,
+            0.000575
+          ],
+          "unit": "Brier 差",
+          "sample": {
+            "company_days": 144908,
+            "market_days": 353,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "分别训练对合并 C",
+          "horizon": 5,
+          "value": -0.000277,
+          "interval": [
+            -0.000842,
+            0.000324
+          ],
+          "unit": "Brier 差",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        }
+      ],
+      "limits": [
+        "无法确立统一赢家。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/unified_agent_research_summary.md"
+        },
+        {
+          "path": "outputs/historical_expansion_20261203_v1/four_stage_report.md"
+        }
+      ]
+    },
+    {
+      "id": "attention_close",
+      "topic": "attention",
+      "title": "关注行为收束实验",
+      "scope": {
+        "industries": [
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ]
+      },
+      "method": "相对于行情与覆盖的固定基线，六折逐季前推。",
+      "findings": [
+        "绝对讨论活跃度和连续关注度组合有微弱正增量。相对热度与升温事件 5 日区间跨零。正向结果区间上限低于预设的 2%。"
+      ],
+      "metrics": [
+        {
+          "comparison": "绝对活跃度",
+          "horizon": 1,
+          "value": 0.0307,
+          "interval": [
+            0.00822,
+            0.05304
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 144908,
+            "market_days": 353,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "绝对活跃度",
+          "horizon": 5,
+          "value": 0.13212,
+          "interval": [
+            0.05865,
+            0.20601
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "相对热度",
+          "horizon": 5,
+          "value": 4e-05,
+          "interval": [
+            -0.00268,
+            0.00292
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "升温事件",
+          "horizon": 5,
+          "value": 0.0012,
+          "interval": [
+            -0.00099,
+            0.00313
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "连续关注度组合",
+          "horizon": 1,
+          "value": 0.02761,
+          "interval": [
+            0.00561,
+            0.04917
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 144908,
+            "market_days": 353,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "连续关注度组合",
+          "horizon": 5,
+          "value": 0.12428,
+          "interval": [
+            0.0463,
+            0.20406
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        }
+      ],
+      "limits": [
+        "2025 至 2026 上半年已参与研究选择。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/unified_agent_research_summary.md"
+        },
+        {
+          "path": "outputs/attention_decomposition_v2/paired_effects.csv"
+        }
+      ]
+    },
+    {
+      "id": "sentiment_close",
+      "topic": "direction",
+      "title": "情绪方向收束实验",
+      "scope": {
+        "industries": [
+          "auto",
+          "appliance",
+          "bank"
+        ],
+        "period": [
+          "2025-01-02",
+          "2026-06-30"
+        ]
+      },
+      "method": "固定行情与连续关注度基线，拆分情绪水平与变化。",
+      "findings": [
+        "情绪水平、变化及完整方向未建立稳定增量。"
+      ],
+      "metrics": [
+        {
+          "comparison": "完整情绪方向",
+          "horizon": 1,
+          "value": 0.00172,
+          "interval": [
+            -0.00317,
+            0.0066
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 144908,
+            "market_days": 353,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "完整情绪方向",
+          "horizon": 5,
+          "value": 0.00387,
+          "interval": [
+            -0.00468,
+            0.01262
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "情绪水平",
+          "horizon": 5,
+          "value": 0.00561,
+          "interval": [
+            -0.0023,
+            0.01328
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        },
+        {
+          "comparison": "情绪变化",
+          "horizon": 5,
+          "value": 0.00107,
+          "interval": [
+            -0.00056,
+            0.0027
+          ],
+          "unit": "相对 Brier 改善（%）",
+          "sample": {
+            "company_days": 134926,
+            "market_days": 329,
+            "securities": 424
+          }
+        }
+      ],
+      "limits": [
+        "区间上限低于预设的 2%。既有评价期已参与开发。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/results/unified_agent_research_summary.md"
+        },
+        {
+          "path": "outputs/sentiment_decomposition_v2/paired_effects.csv"
+        }
+      ]
+    },
+    {
+      "id": "weekly_pilot",
+      "topic": "structure",
+      "title": "光通信周报工程试点",
+      "scope": {
+        "industries": [
+          "optical"
+        ],
+        "period": null
+      },
+      "method": "同模型九题配对；另核查可保留股吧线索。",
+      "findings": [
+        "旧流程 2/9，新流程 9/9。17 个可用周 8 个通过股吧公司核查。"
+      ],
+      "metrics": [],
+      "limits": [
+        "只衡量试题和工程结果，未测真实研究人员耗时、采用和决策效果。",
+        "历史回顾性评价。股吧的真实首次可得时间及修订记录未核实。"
+      ],
+      "sources": [
+        {
+          "path": "docs/records/2026-11-29-weekly-report-results.md",
+          "git_ref": "fe65aa49e7bf725bc3d8a55194f33b9a58aff09b"
+        },
+        {
+          "path": "outputs/weekly_report_v1_verified/summary.json"
+        }
+      ]
+    }
+  ]
+}

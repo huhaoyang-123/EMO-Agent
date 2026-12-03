@@ -10,6 +10,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     audit = commands.add_parser("audit-data", help="verify local input hashes and counts")
     audit.add_argument("--root", type=Path, default=Path.cwd())
+    audit.add_argument("--read-only", action="store_true", help="print the audit without touching saved results")
     build = commands.add_parser("build-dataset", help="align intervals and construct daily labels/features")
     build.add_argument("--root", type=Path, default=Path.cwd())
     train = commands.add_parser("train-baseline", help="fit frozen logistic baselines and score held-out dates")
@@ -49,7 +50,18 @@ def main() -> int:
     check = commands.add_parser("agent-check", help="verify local inputs and display analysis coverage")
     for command in (agent, direct, check):
         command.add_argument("--root", type=Path, default=None)
+    research = commands.add_parser("research", help="run the four-industry historical research Agent")
+    research.add_argument("question", nargs="?")
+    research.add_argument("--inventory", action="store_true", help="inspect all four snapshots")
+    research.add_argument("--root", type=Path, default=None)
+    research.add_argument("--online", action="store_true", help="let DeepSeek choose the report focus")
+    research.add_argument("--json", action="store_true", help="include the report evidence as JSON")
+    research.add_argument("--follow-up", action="append", default=[])
     args = parser.parse_args()
+    if args.command == "research":
+        from emo_agent.research.cli import run
+
+        return run(args)
     if args.command in {"agent", "agent-tool", "agent-check"}:
         import os
         from emo_agent.analysis.loader import config_at, load_analysis_data
@@ -128,6 +140,9 @@ def main() -> int:
         print(json.dumps(shadow_evaluate(root, args.start, args.end), ensure_ascii=False, default=float))
         return 0
     report = audit_project(root)
+    if args.read_only:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if report["ok"] else 1
     destination = safe_path(root, "outputs/audits/data_audit.json")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
