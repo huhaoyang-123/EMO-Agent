@@ -21,7 +21,8 @@
   "primary_horizon": 5,
   "minimum_improvement_pct": 2,
   "primary_arms": {
-    "attention": "E"
+    "attention": "E",
+    "sentiment": "D"
   },
   "market": [
     "stock_return_1",

@@ -35,6 +35,7 @@ KEY = ["fold", "code", "sector", "date"]
 THRESHOLD = 0.5
 GROUPS = {
     "attention": ("A0", {"B": "activity", "C": "relative_heat", "D": "heat_event", "E": "combined"}),
+    "sentiment": ("A_attention", {"B": "level", "C": "change", "D": "combined"}),
 }
 
 
@@ -151,6 +152,8 @@ def predict(panel, config, state, existing):
             "ab_relative_heat": common + ["post_heat_20"],
             "ab_heat_event": common + ["heat_rise_event"],
             "E": common + ["log_post_rate", "post_heat_20"]}
+    arms.update(s_level=arms["E"] + ["net_sentiment"], s_change=arms["E"] + ["sentiment_change_5"],
+                s_combined=arms["E"] + ["net_sentiment", "sentiment_change_5"])
     for spec in read(FOLDS)["folds"]:
         fold = spec["name"]
         for h in config["horizons"]:
@@ -304,7 +307,8 @@ def main():
     fixed = fixed[fixed.window.eq("all_available") & fixed.structure.eq("pooled")]
     heat = make_heat(panel, state, {era: calendar(era) for era in CALENDARS})
     predictions, splits, coverage = predict(heat, config, state, fixed)
-    mappings = {"attention": {"B": "ab_activity", "C": "ab_relative_heat", "D": "ab_heat_event", "E": "E"}}
+    mappings = {"attention": {"B": "ab_activity", "C": "ab_relative_heat", "D": "ab_heat_event", "E": "E"},
+                "sentiment": {"A_attention": "E", "B": "s_level", "C": "s_change", "D": "s_combined"}}
     rev = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
     for name, path in paths.items():
         path.mkdir(exist_ok=False)
